@@ -50,6 +50,8 @@ APPS = [
     'core',
     'accounts',
     'records',
+    'questionnaires',
+    'products',
 ]
 
 INSTALLED_APPS = DEFAULT_INSTALLED_APPS + APPS + THIRD_PARTY_APPS
