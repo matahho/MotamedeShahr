@@ -1,3 +1,3 @@
-from .choice import *
-from .product_questionnaire import *
+from .questionnaire import *
+from .questionnaire_session import *
 from .question import *

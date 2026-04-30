@@ -1,17 +1,35 @@
 from django.db import models
 from model_utils.models import TimeStampedModel
-import uuid
+
+class QuestionType(models.TextChoices):
+        single_choice = ('single_choice', 'Single Choice')
+        multiple_choices = ('multiple_choice', 'Multiple Choice')
 
 class Question(TimeStampedModel):
-    uuid = models.UUIDField(
-        default=uuid.uuid4,
-        editable=False,
-        unique=True,
+    text = models.CharField(max_length=1023)
+    questionnaire = models.ForeignKey(
+        'questionnaires.Questionnaire',
+            on_delete=models.CASCADE,
+            related_name='questions'
     )
+    question_type = models.CharField(
+        max_length=200,
+        choices=QuestionType.choices,
+    )
+    order = models.PositiveIntegerField(default=0)
+    is_required = models.BooleanField(default=True)
 
-    text = models.TextField()
-    choices = models.ManyToManyField(
-        "questionnaires.Choice",
-        null=True,
-        blank=True,
+
+class QuestionOption(models.Model):
+    question = models.ForeignKey(
+        'questionnaires.Question',
+        on_delete=models.CASCADE,
+        related_name='options'
     )
+    value = models.CharField(max_length=100)
+    order = models.PositiveIntegerField(default=0)
+
+
+
+
+

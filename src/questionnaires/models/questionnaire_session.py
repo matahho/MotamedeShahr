@@ -1,0 +1,32 @@
+from django.db import models
+import uuid
+
+class QuestionnaireSessionStatus(models.TextChoices):
+    abandoned = ("abandoned", "Abandoned")
+    in_progress = ("in_progress", "In Progress")
+    completed = ("completed", "Completed")
+
+
+class QuestionnaireSession(models.Model):
+    user = models.ForeignKey(
+        'accounts.User',
+        on_delete=models.CASCADE,
+        related_name='questionnaire_sessions'
+    )
+    questionnaire = models.ForeignKey(
+        'questionnaires.Questionnaire',
+        on_delete=models.CASCADE
+    )
+    uuid = models.UUIDField(
+        unique=True, db_index=True, default=uuid.uuid4, editable=False
+    )
+    status = models.CharField(
+        max_length=31,
+        choices=QuestionnaireSessionStatus.choices,
+    )
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Session {self.uuid} - {self.status}"
+
