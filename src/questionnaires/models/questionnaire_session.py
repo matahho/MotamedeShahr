@@ -11,7 +11,9 @@ class QuestionnaireSession(models.Model):
     user = models.ForeignKey(
         'accounts.User',
         on_delete=models.CASCADE,
-        related_name='questionnaire_sessions'
+        related_name='questionnaire_sessions',
+        null=True,
+        blank=True,
     )
     questionnaire = models.ForeignKey(
         'questionnaires.Questionnaire',

@@ -1,0 +1,73 @@
+<!-- frontend/templates/shop/category_selection.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DailyNay - Shop by Category{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/categories.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="categories-hero">
+    <div class="container">
+        <h2 class="hero-title">What are you looking for?</h2>
+        <p class="hero-subtitle">Choose a category to get personalized recommendations</p>
+    </div>
+</section>
+
+<section class="categories-section">
+    <div class="container">
+        <div class="categories-grid">
+            {% for category in categories %}
+            <div class="category-card" data-category-id="{{ category.id }}" data-category-name="{{ category.name }}">
+                <div class="category-icon">
+                    {% with category.name|lower as name %}
+                        {% if "laptop" in name or "computer" in name or "electronic" in name %}
+                            💻
+                        {% elif "shoe" in name or "footwear" in name %}
+                            👟
+                        {% elif "book" in name %}
+                            📚
+                        {% elif "cloth" in name or "fashion" in name or "apparel" in name %}
+                            👕
+                        {% elif "home" in name or "furniture" in name %}
+                            🏠
+                        {% elif "beauty" in name or "cosmetic" in name %}
+                            💄
+                        {% elif "sport" in name or "fitness" in name %}
+                            ⚽
+                        {% elif "phone" in name or "mobile" in name %}
+                            📱
+                        {% elif "watch" in name or "accessory" in name %}
+                            ⌚
+                        {% else %}
+                            📦
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <h3 class="category-name">{{ category.name }}</h3>
+                <p class="product-count">{{ category.product_count }} products</p>
+                <div class="category-overlay">
+                    <span>Shop Now →</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-categories">
+                <p>No categories available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loader"></div>
+    <p>Loading your personalized experience...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/categories.js' %}"></script>
+{% endblock %}
