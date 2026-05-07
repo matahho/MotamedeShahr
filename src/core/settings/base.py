@@ -17,6 +17,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent.parent / 'frontend'
 
+MEDIA_ROOT = Path(__file__).resolve().parent.parent.parent.parent / 'media'
+MEDIA_URL = '/media/'
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
@@ -148,6 +150,7 @@ STATICFILES_DIRS = [
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
@@ -164,3 +167,5 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {'USER_ID_FIELD': 'uuid'}
+
+
