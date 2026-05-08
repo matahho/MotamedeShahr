@@ -92,16 +92,17 @@ function attachHistoryClickEvents() {
 }
 
 // ========== CATEGORY SELECTION ==========
-async function selectCategory(categoryId, categoryName) {
+async function selectCategory(categoryUUID) {   // parameter renamed
     showLoading();
     try {
-        const response = await fetch('/select-category/', {
+        const response = await fetch('/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRFToken': getCSRFToken()
+                'X-CSRFToken': getCSRFToken(),
+                'X-Requested-With': 'XMLHttpRequest'
             },
-            body: `category_id=${categoryId}`
+            body: `category_uuid=${categoryUUID}`
         });
         const data = await response.json();
         if (data.status === 'ok') {
@@ -120,9 +121,8 @@ async function selectCategory(categoryId, categoryName) {
 function initCategoryCards() {
     document.querySelectorAll('.category-card').forEach(card => {
         card.addEventListener('click', () => {
-            const id = card.dataset.categoryId;
-            const name = card.dataset.categoryName;
-            if (id) selectCategory(id, name);
+            const categoryUUID = card.dataset.categoryUuid;
+            if (categoryUUID) selectCategory(categoryUUID);
         });
     });
 }
