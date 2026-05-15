@@ -2,9 +2,9 @@ from django.db import models
 import uuid
 
 class QuestionnaireSessionStatus(models.TextChoices):
-    abandoned = ("abandoned", "Abandoned")
-    in_progress = ("in_progress", "In Progress")
-    completed = ("completed", "Completed")
+    ABANDONED = ("Abandoned", "Abandoned")
+    IN_PROGRESS = ("In Progress", "In Progress")
+    COMPLETED = ("Completed", "Completed")
 
 
 class QuestionnaireSession(models.Model):

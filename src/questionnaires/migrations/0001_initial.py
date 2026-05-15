@@ -61,7 +61,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('uuid', models.UUIDField(db_index=True, default=uuid.uuid4, editable=False, unique=True)),
-                ('status', models.CharField(choices=[('abandoned', 'Abandoned'), ('in_progress', 'In Progress'), ('completed', 'Completed')], max_length=31)),
+                ('status', models.CharField(choices=[('ABANDONED', 'Abandoned'), ('IN_PROGRESS', 'In Progress'), ('COMPLETED', 'Completed')], max_length=31)),
                 ('started_at', models.DateTimeField(auto_now_add=True)),
                 ('completed_at', models.DateTimeField(blank=True, null=True)),
                 ('questionnaire', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='questionnaires.questionnaire')),

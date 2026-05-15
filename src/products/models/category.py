@@ -14,3 +14,7 @@ class Category(models.Model):
         blank=True,
         help_text="Category icon"
     )
+
+
+    def __str__(self):
+        return self.name

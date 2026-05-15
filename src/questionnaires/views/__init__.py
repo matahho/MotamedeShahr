@@ -1,1 +1,1 @@
-from .product_questionnaire import ProductQuestionnaire
+from .product_questionnaire import ProductQuestionnaireView

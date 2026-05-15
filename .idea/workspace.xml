@@ -50,6 +50,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -130,7 +131,8 @@
       <workItem from="1773848562199" duration="7101000" />
       <workItem from="1776460125606" duration="2843000" />
       <workItem from="1777585421798" duration="3212000" />
-      <workItem from="1778173620483" duration="13055000" />
+      <workItem from="1778173620483" duration="19773000" />
+      <workItem from="1778881885781" duration="1857000" />
     </task>
     <servers />
   </component>
