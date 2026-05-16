@@ -1,25 +1,26 @@
 /* product_results.js */
 
-function getCSRFToken() {
-    const match = document.cookie.split(';')
-        .map(c => c.trim())
-        .find(c => c.startsWith('csrftoken='));
-    return match ? decodeURIComponent(match.split('=')[1]) : '';
-}
-
 document.addEventListener('DOMContentLoaded', () => {
+    // Add to cart: visual feedback only for now
     document.querySelectorAll('.btn-add-cart').forEach(btn => {
         btn.addEventListener('click', () => {
+            if (btn.classList.contains('btn-add-cart--added')) return;
+            const original = btn.textContent;
             btn.textContent = 'Added ✓';
-            btn.style.background = '#dcfce7';
-            btn.style.borderColor = '#22c55e';
-            btn.style.color = '#16a34a';
+            btn.classList.add('btn-add-cart--added');
             setTimeout(() => {
-                btn.textContent = 'Add to cart';
-                btn.style.background = '';
-                btn.style.borderColor = '';
-                btn.style.color = '';
-            }, 2000);
+                btn.textContent = original;
+                btn.classList.remove('btn-add-cart--added');
+            }, 2200);
+        });
+    });
+
+    // Buy now: placeholder — wire up to checkout flow when ready
+    document.querySelectorAll('.btn-buy-now').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const uuid = btn.dataset.uuid;
+            // TODO: redirect to product detail / checkout
+            console.log('Buy now:', uuid);
         });
     });
 });
