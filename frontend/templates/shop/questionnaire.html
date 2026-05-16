@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DailyNay - Find your perfect {{ category.name }}{% endblock %}
+
+{% block header %}{% include 'includes/header_with_search.html' %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/questionnaire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="questionnaire-page">
+
+    <!-- Blurred side images -->
+    {% if category.icon %}
+    <div class="side-image side-image--left" aria-hidden="true">
+        <img src="{{ category.icon.url }}" alt="">
+    </div>
+    <div class="side-image side-image--right" aria-hidden="true">
+        <img src="{{ category.icon.url }}" alt="">
+    </div>
+    {% endif %}
+
+    <!-- Main questionnaire card -->
+    <div class="questionnaire-content">
+
+        <!-- Step indicators -->
+        <div class="steps" id="steps">
+            {% for question in questions %}
+            <div class="step{% if forloop.first %} step--active{% endif %}"
+                 data-step="{{ forloop.counter0 }}">
+                {{ forloop.counter }}
+            </div>
+            {% if not forloop.last %}
+            <div class="step-line" data-line="{{ forloop.counter0 }}"></div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Question slides -->
+        <div class="questions-wrapper" id="questionsWrapper">
+            {% for question in questions %}
+            <div class="question-slide{% if not forloop.first %} question-slide--hidden{% endif %}"
+                 data-index="{{ forloop.counter0 }}"
+                 data-question-id="{{ question.id }}"
+                 data-question-type="{{ question.question_type }}"
+                 data-required="{{ question.is_required|yesno:'true,false' }}">
+
+                <h2 class="question-text">
+                    {{ forloop.counter }}. {{ question.text }}
+                </h2>
+
+                <div class="options-list">
+                    {% for option in question.options.all %}
+                    <label class="option-card"
+                           data-option-id="{{ option.id }}">
+                        {% if question.question_type == 'single_choice' %}
+                        <input type="radio"
+                               name="q_{{ question.id }}"
+                               value="{{ option.id }}"
+                               class="option-input"
+                               {% if option.id in existing_answers|default_if_none:'' %}checked{% endif %}>
+                        {% else %}
+                        <input type="checkbox"
+                               name="q_{{ question.id }}"
+                               value="{{ option.id }}"
+                               class="option-input"
+                               {% if option.id in existing_answers|default_if_none:'' %}checked{% endif %}>
+                        {% endif %}
+                        <span class="option-radio-dot"></span>
+                        <span class="option-value">{{ option.value }}</span>
+                    </label>
+                    {% empty %}
+                    <p class="no-options">No options available for this question.</p>
+                    {% endfor %}
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Navigation -->
+        <div class="questionnaire-nav">
+            <button class="btn-nav btn-prev" id="prevBtn" style="visibility: hidden;" onclick="prevQuestion()">
+                ← Back
+            </button>
+            <button class="btn-nav btn-next" id="nextBtn" onclick="nextQuestion()">
+                Next →
+            </button>
+        </div>
+
+    </div><!-- /.questionnaire-content -->
+
+</div><!-- /.questionnaire-page -->
+
+<!-- Partner logos scrolling strip -->
+<div class="partners-strip">
+    <div class="partners-track">
+        <span class="partner-logo">amazon</span>
+        <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
+        <span class="partner-logo">amazon</span>
+        <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
+        <span class="partner-logo">amazon</span>
+        <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
+        <!-- duplicated for seamless loop -->
+        <span class="partner-logo">amazon</span>
+        <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
+        <span class="partner-logo">amazon</span>
+        <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
+        <span class="partner-logo">amazon</span>
+        <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
+    </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="loader"></div>
+    <p>Finding your perfect match...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const QUESTIONNAIRE_DATA = {
+        sessionUUID: "{{ session.uuid }}",
+        submitUrl: "{% url 'questionnaires:product-questionnaires' questionnaire_session_uuid=session.uuid %}",
+        totalQuestions: {{ questions_count }},
+        existingAnswers: {{ existing_answers|default:'{}' }}
+    };
+</script>
+<script src="{% static 'js/pages/questionnaire.js' %}"></script>
+{% endblock %}

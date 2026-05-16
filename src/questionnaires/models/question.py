@@ -28,6 +28,11 @@ class QuestionOption(models.Model):
     )
     value = models.CharField(max_length=100)
     order = models.PositiveIntegerField(default=0)
+    product_filter = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Product attribute key-value pairs to filter by when this option is selected. E.g. {\"connectivity\": \"wireless\"}"
+    )
 
 
 
