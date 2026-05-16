@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}DailyNay - Results for {{ category.name }}{% endblock %}
+{% block title %}DailyNay – {{ category.name }} results{% endblock %}
 
 {% block header %}{% include 'includes/header_with_search.html' %}{% endblock %}
 
@@ -10,63 +10,127 @@
 {% endblock %}
 
 {% block content %}
-<div class="results-page container">
+<div class="results-layout container">
 
-    <!-- Sidebar: questionnaire answers summary -->
+    <!-- ── Sidebar ──────────────────────────────────────────── -->
     <aside class="results-sidebar">
+
+        <!-- Step indicators -->
         <div class="sidebar-steps">
             {% for answer in answers %}
-            <div class="sidebar-step sidebar-step--done">{{ forloop.counter }}</div>
+            <div class="sidebar-step">{{ forloop.counter }}</div>
             {% endfor %}
         </div>
+
+        {% if answers %}
         <div class="sidebar-divider"></div>
-        <div class="sidebar-filters">
+
+        <!-- Selected options as colored dots -->
+        <div class="sidebar-dots">
             {% for answer in answers %}
             {% for option in answer.selected_options.all %}
-            <div class="sidebar-filter-dot" title="{{ option.value }}"></div>
+            <div class="sidebar-dot" title="{{ option.value }}"></div>
             {% endfor %}
             {% endfor %}
         </div>
+        {% endif %}
+
     </aside>
 
-    <!-- Product grid -->
-    <section class="results-grid-section">
+    <!-- ── Main ─────────────────────────────────────────────── -->
+    <div class="results-main">
+
+        <!-- Results header -->
+        <div class="results-header">
+            <div>
+                <h1 class="results-title">{{ category.name }}</h1>
+                <p class="results-subtitle">
+                    {% if product_count %}
+                        {{ product_count }} product{{ product_count|pluralize }} found for you
+                    {% else %}
+                        No products matched your preferences
+                    {% endif %}
+                    {% if has_filters %}
+                    <span class="results-filtered-badge">Filtered</span>
+                    {% endif %}
+                </p>
+            </div>
+            <a href="/" class="btn-restart">Start over</a>
+        </div>
+
+        <!-- Product grid -->
         {% if products %}
         <div class="results-grid">
             {% for product in products %}
-            <div class="product-card">
+            <div class="product-card" data-product-uuid="{{ product.uuid }}">
+
+                <!-- Image -->
                 <div class="product-card__image-wrap">
-                    {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.title }}" class="product-card__image">
+                    {% with product.primary_image as img %}
+                    {% if img %}
+                    <img src="{{ img.image.url }}"
+                         alt="{{ img.alt_text|default:product.title }}"
+                         class="product-card__image"
+                         loading="lazy">
                     {% else %}
-                    <div class="product-card__image-placeholder">📦</div>
+                    <div class="product-card__image-placeholder">
+                        {% if category.icon %}
+                        <img src="{{ category.icon.url }}" alt="{{ category.name }}" style="opacity:.35;width:60%;height:60%;object-fit:contain;">
+                        {% else %}
+                        <span>📦</span>
+                        {% endif %}
+                    </div>
                     {% endif %}
+                    {% endwith %}
                 </div>
+
+                <!-- Body -->
                 <div class="product-card__body">
+
+                    <!-- Tags -->
+                    {% if product.tags %}
                     <div class="product-card__tags">
-                        {% for key, val in product.attributes.items %}
-                        <span class="product-tag">{{ val }}</span>
+                        {% for tag in product.tags %}
+                        <span class="product-tag">{{ tag }}</span>
                         {% endfor %}
                     </div>
+                    {% endif %}
+
                     <h3 class="product-card__title">{{ product.title }}</h3>
-                    <p class="product-card__desc">{{ product.description|truncatewords:12 }}</p>
-                    <div class="product-card__price">${{ product.price }}</div>
-                    <div class="product-card__actions">
-                        <button class="btn-add-cart">Add to cart</button>
-                        <button class="btn-buy-now">Buy now</button>
+                    <p class="product-card__desc">{{ product.description|truncatewords:14 }}</p>
+
+                    <div class="product-card__footer">
+                        <span class="product-card__price">${{ product.price }}</span>
+                        <div class="product-card__actions">
+                            <button class="btn-add-cart" data-uuid="{{ product.uuid }}">Add to cart</button>
+                            <button class="btn-buy-now"  data-uuid="{{ product.uuid }}">Buy now</button>
+                        </div>
                     </div>
+
                 </div>
             </div>
             {% endfor %}
         </div>
+
         {% else %}
+        <!-- Empty state -->
         <div class="no-results">
-            <p>No products found matching your preferences.</p>
-            <a href="/" class="btn-back-home">Try another category</a>
+            <div class="no-results__icon">🔍</div>
+            <h2>No exact matches found</h2>
+            <p>We couldn't find products matching all your preferences in <strong>{{ category.name }}</strong>.</p>
+            <div class="no-results__actions">
+                <a href="/" class="btn-primary">Try another category</a>
+            </div>
         </div>
         {% endif %}
-    </section>
 
+    </div><!-- /.results-main -->
+</div><!-- /.results-layout -->
+
+<!-- Loading overlay (reused for Add to cart) -->
+<div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="loader"></div>
+    <p>Processing…</p>
 </div>
 {% endblock %}
 
