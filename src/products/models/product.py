@@ -12,17 +12,35 @@ class Product(TimeStampedModel):
         unique=True,
     )
     title = models.CharField(max_length=500)
-
-    category = models.ForeignKey('products.Category', on_delete=models.PROTECT)
-
+    category = models.ForeignKey('products.Category', on_delete=models.PROTECT, related_name='products')
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    attributes = models.JSONField(default=dict)
+    attributes = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Filterable technical attributes, e.g. {\"connectivity\": \"wireless\"}",
+    )
+    tags = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Display tags shown on product cards, e.g. [\"Wireless\", \"Premium\"]",
+    )
+    is_available = models.BooleanField(default=True)
 
     def clean(self):
-        for attr, rules in self.category.required_attributes.items():
+        for attr in self.category.required_attributes:
             if attr not in self.attributes:
-                raise ValidationError(f"{attr} is required for {self.category.name}")
+                raise ValidationError(f"'{attr}' is required for {self.category.name}")
+
+    @property
+    def primary_image(self):
+        # Works both with and without prefetch_related('images')
+        images = getattr(self, '_prefetched_images', None)
+        if images is None:
+            images = list(self.images.order_by('order'))
+        if not images:
+            return None
+        return next((img for img in images if img.is_primary), images[0])
 
     def __str__(self):
         return self.title
