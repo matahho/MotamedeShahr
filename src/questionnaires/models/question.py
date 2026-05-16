@@ -9,8 +9,8 @@ class Question(TimeStampedModel):
     text = models.CharField(max_length=1023)
     questionnaire = models.ForeignKey(
         'questionnaires.Questionnaire',
-            on_delete=models.CASCADE,
-            related_name='questions'
+        on_delete=models.CASCADE,
+        related_name='questions'
     )
     question_type = models.CharField(
         max_length=200,
@@ -18,6 +18,9 @@ class Question(TimeStampedModel):
     )
     order = models.PositiveIntegerField(default=0)
     is_required = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"Q{self.order}: {self.text[:60]}"
 
 
 class QuestionOption(models.Model):
@@ -28,6 +31,14 @@ class QuestionOption(models.Model):
     )
     value = models.CharField(max_length=100)
     order = models.PositiveIntegerField(default=0)
+    product_filter = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Product attribute key-value pairs to filter by when this option is selected. E.g. {\"connectivity\": \"wireless\"}"
+    )
+
+    def __str__(self):
+        return self.value
 
 
 

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DailyNay - Results for {{ category.name }}{% endblock %}
+
+{% block header %}{% include 'includes/header_with_search.html' %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/product_results.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="results-page container">
+
+    <!-- Sidebar: questionnaire answers summary -->
+    <aside class="results-sidebar">
+        <div class="sidebar-steps">
+            {% for answer in answers %}
+            <div class="sidebar-step sidebar-step--done">{{ forloop.counter }}</div>
+            {% endfor %}
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-filters">
+            {% for answer in answers %}
+            {% for option in answer.selected_options.all %}
+            <div class="sidebar-filter-dot" title="{{ option.value }}"></div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </aside>
+
+    <!-- Product grid -->
+    <section class="results-grid-section">
+        {% if products %}
+        <div class="results-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-card__image-wrap">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}" class="product-card__image">
+                    {% else %}
+                    <div class="product-card__image-placeholder">📦</div>
+                    {% endif %}
+                </div>
+                <div class="product-card__body">
+                    <div class="product-card__tags">
+                        {% for key, val in product.attributes.items %}
+                        <span class="product-tag">{{ val }}</span>
+                        {% endfor %}
+                    </div>
+                    <h3 class="product-card__title">{{ product.title }}</h3>
+                    <p class="product-card__desc">{{ product.description|truncatewords:12 }}</p>
+                    <div class="product-card__price">${{ product.price }}</div>
+                    <div class="product-card__actions">
+                        <button class="btn-add-cart">Add to cart</button>
+                        <button class="btn-buy-now">Buy now</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-results">
+            <p>No products found matching your preferences.</p>
+            <a href="/" class="btn-back-home">Try another category</a>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/product_results.js' %}"></script>
+{% endblock %}
