@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DailyNay – About{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/static_pages.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="sp-hero">
+    <div class="container sp-hero__inner">
+        <p class="sp-hero__eyebrow">Our story</p>
+        <h1 class="sp-hero__title">Shopping should feel <span class="sp-hero__accent">personal</span></h1>
+        <p class="sp-hero__subtitle">
+            DailyNay helps you skip the scroll. Answer a few quick questions, and we'll
+            surface the products that actually match what you're looking for — no ads,
+            no dark patterns, just the right match.
+        </p>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="sp-section container">
+    <h2 class="sp-section__title">How it works</h2>
+    <div class="sp-steps">
+
+        <div class="sp-step">
+            <div class="sp-step__num">1</div>
+            <h3 class="sp-step__heading">Pick a category</h3>
+            <p class="sp-step__body">
+                Browse our growing catalogue of product categories — from headphones
+                and laptops to kitchen gadgets and fitness gear.
+            </p>
+        </div>
+
+        <div class="sp-step-arrow">→</div>
+
+        <div class="sp-step">
+            <div class="sp-step__num">2</div>
+            <h3 class="sp-step__heading">Answer a few questions</h3>
+            <p class="sp-step__body">
+                A short questionnaire (usually 2–4 questions) narrows down
+                your needs: budget, use-case, preferences, and more.
+            </p>
+        </div>
+
+        <div class="sp-step-arrow">→</div>
+
+        <div class="sp-step">
+            <div class="sp-step__num">3</div>
+            <h3 class="sp-step__heading">Get your matches</h3>
+            <p class="sp-step__body">
+                We instantly surface the most relevant products from trusted
+                sellers. No endless scrolling required.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- Values -->
+<section class="sp-values-section">
+    <div class="container">
+        <h2 class="sp-section__title">What we believe in</h2>
+        <div class="sp-values">
+            <div class="sp-value-card">
+                <span class="sp-value-icon">🎯</span>
+                <h3>Relevance over volume</h3>
+                <p>We'd rather show you 3 perfect products than 300 mediocre ones.</p>
+            </div>
+            <div class="sp-value-card">
+                <span class="sp-value-icon">🔒</span>
+                <h3>No tracking, no manipulation</h3>
+                <p>Your answers are only used to recommend products — never sold or profiled.</p>
+            </div>
+            <div class="sp-value-card">
+                <span class="sp-value-icon">⚡</span>
+                <h3>Speed matters</h3>
+                <p>From landing page to perfect product in under two minutes. Every time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="sp-cta container">
+    <h2 class="sp-cta__title">Ready to find what you need?</h2>
+    <a href="/" class="sp-cta__btn">Start shopping →</a>
+</section>
+
+{% endblock %}

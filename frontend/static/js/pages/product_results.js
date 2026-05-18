@@ -15,12 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Buy now: placeholder — wire up to checkout flow when ready
+    // Buy now → navigate to product detail
     document.querySelectorAll('.btn-buy-now').forEach(btn => {
         btn.addEventListener('click', () => {
-            const uuid = btn.dataset.uuid;
-            // TODO: redirect to product detail / checkout
-            console.log('Buy now:', uuid);
+            const url = btn.dataset.url;
+            if (url) window.location.href = url;
         });
     });
 });

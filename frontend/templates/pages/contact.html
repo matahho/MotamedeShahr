@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DailyNay – Contact{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/static_pages.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="sp-hero sp-hero--compact">
+    <div class="container sp-hero__inner">
+        <p class="sp-hero__eyebrow">Get in touch</p>
+        <h1 class="sp-hero__title">We'd love to <span class="sp-hero__accent">hear from you</span></h1>
+        <p class="sp-hero__subtitle">
+            Have a question, a product suggestion, or just want to say hello?
+            Fill in the form below and we'll get back to you within 24 hours.
+        </p>
+    </div>
+</section>
+
+<div class="container contact-layout">
+
+    <!-- Contact form -->
+    <div class="contact-form-wrap">
+        <form class="contact-form" id="contactForm" novalidate>
+            {% csrf_token %}
+
+            <div class="form-row form-row--two">
+                <div class="form-group">
+                    <label class="form-label" for="firstName">First name</label>
+                    <input type="text" id="firstName" name="first_name"
+                           class="form-input" placeholder="Jane" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="lastName">Last name</label>
+                    <input type="text" id="lastName" name="last_name"
+                           class="form-input" placeholder="Doe" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email address</label>
+                <input type="email" id="email" name="email"
+                       class="form-input" placeholder="jane@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="subject">Subject</label>
+                <select id="subject" name="subject" class="form-input form-select">
+                    <option value="">Select a topic…</option>
+                    <option value="product-suggestion">Product suggestion</option>
+                    <option value="bug-report">Bug or issue</option>
+                    <option value="partnership">Partnership</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="message">Message</label>
+                <textarea id="message" name="message"
+                          class="form-input form-textarea"
+                          placeholder="Tell us what's on your mind…"
+                          rows="5" required></textarea>
+            </div>
+
+            <button type="submit" class="form-submit" id="submitBtn">
+                Send message →
+            </button>
+
+            <div id="formSuccess" class="form-success" style="display:none;">
+                <span class="form-success__icon">✓</span>
+                Thanks! We'll be in touch soon.
+            </div>
+        </form>
+    </div>
+
+    <!-- Contact info sidebar -->
+    <aside class="contact-info">
+        <div class="contact-info-card">
+            <span class="contact-info-icon">📧</span>
+            <h3>Email us</h3>
+            <p>hello@dailynay.com</p>
+        </div>
+        <div class="contact-info-card">
+            <span class="contact-info-icon">💬</span>
+            <h3>Live chat</h3>
+            <p>Available Mon–Fri, 9 am–6 pm UTC</p>
+        </div>
+        <div class="contact-info-card">
+            <span class="contact-info-icon">🕐</span>
+            <h3>Response time</h3>
+            <p>We usually reply within 24 hours</p>
+        </div>
+    </aside>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+    // Simulate async send (wire to real backend when ready)
+    setTimeout(() => {
+        document.getElementById('contactForm').reset();
+        document.getElementById('submitBtn').style.display = 'none';
+        document.getElementById('formSuccess').style.display = 'flex';
+    }, 800);
+});
+</script>
+{% endblock %}

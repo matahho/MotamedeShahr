@@ -12,6 +12,7 @@ from questionnaires.models import (
     QuestionnaireSession,
     QuestionnaireSessionStatus,
 )
+# Note: Answer is used only in POST (saving answers), not GET
 
 
 class ProductQuestionnaireView(View):
@@ -29,18 +30,11 @@ class ProductQuestionnaireView(View):
             .order_by('order', 'created')
         )
 
-        existing_answers = {}
-        for answer in session.answers.prefetch_related('selected_options').all():
-            existing_answers[answer.question_id] = list(
-                answer.selected_options.values_list('id', flat=True)
-            )
-
         category = session.questionnaire.category
         context = {
             'session': session,
             'questions': questions,
             'questions_count': questions.count(),
-            'existing_answers': existing_answers,
             'category': category,
         }
         return render(request, 'shop/questionnaire.html', context)
