@@ -1,12 +1,10 @@
-from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 from django.views import View
 
+from core.paginations import StandardPaginator
 from products.models import Product, ProductImage
 from questionnaires.models import QuestionnaireSession, QuestionnaireSessionStatus
-
-PRODUCTS_PER_PAGE = 9
 
 
 class SessionResultsView(View):
@@ -44,7 +42,7 @@ class SessionResultsView(View):
         products_qs = products_qs.order_by('title')
 
         # Paginate
-        paginator = Paginator(products_qs, PRODUCTS_PER_PAGE)
+        paginator = StandardPaginator(products_qs)
         page_obj = paginator.get_page(request.GET.get('page', 1))
 
         # Prefetch primary images for this page only — avoids N+1
