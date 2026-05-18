@@ -5,6 +5,7 @@ echo "Pulling latest code..."
 git pull
 
 echo "Building and restarting containers..."
+docker-compose down --remove-orphans
 docker-compose up --build -d
 
 echo "Running migrations..."
