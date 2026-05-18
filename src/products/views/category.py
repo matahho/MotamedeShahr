@@ -3,13 +3,16 @@ from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 from django.views import View
 from products.models import Category
+import logging
 from questionnaires.models import Questionnaire, QuestionnaireSession, QuestionnaireSessionStatus
 
+
+logger = logging.getLogger(__name__)
 
 class CategorySelectionView(View):
 
     def get(self, request):
-        categories = Category.objects.all()
+        categories = Category.objects.all().order_by('name')
         context = {
             'categories': categories,
         }
@@ -21,6 +24,7 @@ class CategorySelectionView(View):
         questionnaire = category.questionnaires.order_by('-version').first()
 
         if not questionnaire:
+            logger.error(f"No questionnaire available for this category: {category}")
             return JsonResponse(
                 {'status': 'error', 'error': 'No questionnaire available for this category'},
                 status=404
@@ -31,9 +35,9 @@ class CategorySelectionView(View):
             user=request.user if request.user.is_authenticated else None,
             status=QuestionnaireSessionStatus.IN_PROGRESS,
         )
-        redirect_url = reverse(
+        questionnaire_redirect_url = reverse(
             'questionnaires:product-questionnaires',
             kwargs={'questionnaire_session_uuid': str(questionnaire_session.uuid)}
         )
-        return JsonResponse({'status': 'ok', 'redirect_url': redirect_url})
+        return JsonResponse({'status': 'ok', 'redirect_url': questionnaire_redirect_url})
 

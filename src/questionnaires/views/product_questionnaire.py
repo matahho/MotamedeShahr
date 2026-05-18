@@ -74,7 +74,7 @@ class ProductQuestionnaireView(View):
         session.save()
 
         redirect_url = reverse(
-            'questionnaires:session-results',
+            'products:session-results',
             kwargs={'questionnaire_session_uuid': str(session.uuid)}
         )
         return JsonResponse({'status': 'ok', 'redirect_url': redirect_url})

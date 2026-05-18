@@ -1,2 +1,1 @@
 from .product_questionnaire import ProductQuestionnaireView
-from .session_results import SessionResultsView

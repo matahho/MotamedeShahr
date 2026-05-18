@@ -15,15 +15,18 @@ class Product(TimeStampedModel):
     category = models.ForeignKey('products.Category', on_delete=models.PROTECT, related_name='products')
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    attributes = models.JSONField(
-        default=dict,
-        blank=True,
-        help_text="Filterable technical attributes, e.g. {\"connectivity\": \"wireless\"}",
-    )
     tags = models.JSONField(
         default=list,
         blank=True,
+        null=True,
         help_text="Display tags shown on product cards, e.g. [\"Wireless\", \"Premium\"]",
+    )
+
+    attributes = models.JSONField(
+        default=dict,
+        blank=True,
+        null=True,
+        help_text="Filterable technical attributes, e.g. {\"connectivity\": \"wireless\"}",
     )
     is_available = models.BooleanField(default=True)
 
@@ -34,7 +37,6 @@ class Product(TimeStampedModel):
 
     @property
     def primary_image(self):
-        # Works both with and without prefetch_related('images')
         images = getattr(self, '_prefetched_images', None)
         if images is None:
             images = list(self.images.order_by('order'))
