@@ -153,6 +153,68 @@ body {
 .mb-1 { margin-bottom: var(--spacing-sm); }
 .mb-2 { margin-bottom: var(--spacing-md); }
 
+/* ── Header with search variant ────────────────────────────── */
+.header--with-search .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.header__search {
+    flex: 1;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 50px;
+    padding: 5px 5px 5px 16px;
+    gap: 10px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.header__search:focus-within {
+    border-color: #1a3bc1;
+    box-shadow: 0 0 0 3px rgba(26,59,193,.1);
+}
+
+.header__search-icon {
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+.header__search input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    outline: none;
+    color: #111827;
+    padding: 8px 0;
+    min-width: 0;
+}
+
+.header__search input::placeholder { color: #9ca3af; }
+
+.header__search-btn {
+    background: #1a3bc1;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: background .2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.header__search-btn:hover { background: #1530a0; }
+
 /* Responsive */
 @media (max-width: 768px) {
     .container {

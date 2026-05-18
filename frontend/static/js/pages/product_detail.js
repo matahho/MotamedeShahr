@@ -1,23 +1,68 @@
 /* product_detail.js */
 
-// ── Gallery image switcher ────────────────────────────────────
-function switchImage(index, btn) {
-    const mainImg = document.getElementById('mainProductImage');
-    if (!mainImg) return;
+// ── Slideshow ─────────────────────────────────────────────────
+(function () {
+    let currentIndex = 0;
+    let slides = [];
+    let autoTimer = null;
 
-    // Update active thumb
-    document.querySelectorAll('.thumb-btn').forEach(b => b.classList.remove('thumb-btn--active'));
-    btn.classList.add('thumb-btn--active');
+    function initSlideshow() {
+        const dataEl = document.getElementById('slideshowData');
+        if (!dataEl) return;
 
-    // Animate swap
-    mainImg.classList.add('switching');
-    setTimeout(() => {
-        mainImg.src = btn.dataset.src;
-        mainImg.onload = () => mainImg.classList.remove('switching');
-        // Fallback: remove class even if onload doesn't fire
-        setTimeout(() => mainImg.classList.remove('switching'), 400);
-    }, 150);
-}
+        slides = Array.from(dataEl.querySelectorAll('[data-src]')).map(s => ({
+            src: s.dataset.src,
+            alt: s.dataset.alt || ''
+        }));
+        if (slides.length <= 1) return;
+
+        document.getElementById('slideshowPrev')
+            ?.addEventListener('click', () => move(-1));
+        document.getElementById('slideshowNext')
+            ?.addEventListener('click', () => move(1));
+
+        document.querySelectorAll('.slideshow-dot').forEach(dot => {
+            dot.addEventListener('click', () => goTo(+dot.dataset.index));
+        });
+
+        startAuto();
+    }
+
+    function move(dir) {
+        goTo((currentIndex + dir + slides.length) % slides.length);
+    }
+
+    function goTo(index) {
+        currentIndex = index;
+        const mainImg = document.getElementById('mainProductImage');
+        if (!mainImg) return;
+
+        mainImg.classList.add('switching');
+        setTimeout(() => {
+            mainImg.src = slides[index].src;
+            mainImg.alt = slides[index].alt;
+            mainImg.onload = () => mainImg.classList.remove('switching');
+            setTimeout(() => mainImg.classList.remove('switching'), 400);
+        }, 150);
+
+        document.querySelectorAll('.slideshow-dot').forEach((dot, i) => {
+            dot.classList.toggle('slideshow-dot--active', i === index);
+        });
+
+        resetAuto();
+    }
+
+    function startAuto() {
+        autoTimer = setInterval(() => move(1), 4000);
+    }
+
+    function resetAuto() {
+        clearInterval(autoTimer);
+        startAuto();
+    }
+
+    document.addEventListener('DOMContentLoaded', initSlideshow);
+})();
 
 // ── Add to cart feedback ──────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -35,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Similar products: add-to-cart
     document.querySelectorAll('.similar-card .btn-add-cart').forEach(btn => {
         btn.addEventListener('click', () => {
             if (btn.classList.contains('btn-add-cart--added')) return;
@@ -49,7 +93,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Similar products: buy now → navigate
     document.querySelectorAll('.similar-card .btn-buy-now').forEach(btn => {
         btn.addEventListener('click', () => {
             const url = btn.dataset.url;

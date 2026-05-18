@@ -48,10 +48,28 @@
     gap: 6px;
 }
 
+/* Remove default <details> marker */
+.sidebar-answer > summary { list-style: none; }
+.sidebar-answer > summary::-webkit-details-marker { display: none; }
+
 .sidebar-q-row {
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.sidebar-q-chevron {
+    margin-left: auto;
+    margin-top: 3px;
+    color: #9ca3af;
+    flex-shrink: 0;
+    transition: transform .2s;
+}
+
+.sidebar-answer[open] .sidebar-q-chevron {
+    transform: rotate(180deg);
 }
 
 .sidebar-q-num {
@@ -81,6 +99,7 @@
     flex-wrap: wrap;
     gap: 5px;
     padding-left: 30px;
+    padding-top: 4px;
 }
 
 .sidebar-option-pill {
