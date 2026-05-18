@@ -34,6 +34,7 @@ class SessionResultsView(View):
             queryset=ProductImage.objects.order_by('order'),
             to_attr='_prefetched_images',
         )
+        # TODO : Add proper pagination mechanism
         products = list(products.prefetch_related(image_prefetch)[:24])
 
         context = {

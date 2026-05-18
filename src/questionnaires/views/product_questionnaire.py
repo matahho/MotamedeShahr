@@ -30,6 +30,7 @@ class ProductQuestionnaireView(View):
         )
 
         existing_answers = {}
+        # TODO : It must be deleted !
         for answer in session.answers.prefetch_related('selected_options').all():
             existing_answers[answer.question_id] = list(
                 answer.selected_options.values_list('id', flat=True)
@@ -80,7 +81,7 @@ class ProductQuestionnaireView(View):
         session.save()
 
         redirect_url = reverse(
-            'questionnaires:session-results',
+            'products:session-results',
             kwargs={'questionnaire_session_uuid': str(session.uuid)}
         )
         return JsonResponse({'status': 'ok', 'redirect_url': redirect_url})
