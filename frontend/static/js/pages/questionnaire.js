@@ -156,15 +156,4 @@ async function submitAnswers() {
 document.addEventListener('DOMContentLoaded', () => {
     renderQuestion(0);
     initAutoAdvance();
-
-    // Restore pre-existing answers from resumed sessions
-    const existing = QUESTIONNAIRE_DATA.existingAnswers || {};
-    slides.forEach(slide => {
-        const qid = parseInt(slide.dataset.questionId, 10);
-        const savedOptions = existing[qid] || [];
-        savedOptions.forEach(optId => {
-            const input = slide.querySelector(`.option-input[value="${optId}"]`);
-            if (input) input.checked = true;
-        });
-    });
 });

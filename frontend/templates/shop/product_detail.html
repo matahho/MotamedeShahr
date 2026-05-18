@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DailyNay – {{ product.title }}{% endblock %}
+
+{% block header %}{% include 'includes/header_with_search.html' %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/product_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="detail-page container">
+
+    <!-- ── Main product section ──────────────────────────── -->
+    <div class="detail-main">
+
+        <!-- Left column -->
+        <div class="detail-left">
+
+            <!-- Gallery thumbnails (numbered circles) -->
+            {% if images %}
+            <div class="gallery-thumbs" id="galleryThumbs">
+                {% for img in images %}
+                <button class="thumb-btn {% if forloop.first %}thumb-btn--active{% endif %}"
+                        data-index="{{ forloop.counter0 }}"
+                        data-src="{{ img.image.url }}"
+                        onclick="switchImage({{ forloop.counter0 }}, this)">
+                    {{ forloop.counter }}
+                </button>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Product info -->
+            <div class="detail-info">
+                <p class="detail-category">{{ category.name }}</p>
+                <h1 class="detail-title">{{ product.title }}</h1>
+                <p class="detail-price">${{ product.price }}</p>
+
+                <!-- Tags as action pills -->
+                {% if product.tags %}
+                <div class="detail-tags">
+                    {% for tag in product.tags %}
+                    <span class="detail-tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Description box -->
+            <div class="detail-description-box">
+                <h3 class="detail-section-label">Description</h3>
+                <p class="detail-description">{{ product.description }}</p>
+
+                {% if product.attributes %}
+                <h3 class="detail-section-label" style="margin-top:20px">Specifications</h3>
+                <ul class="detail-specs">
+                    {% for key, val in product.attributes.items %}
+                    <li class="detail-spec-row">
+                        <span class="spec-key">{{ key }}</span>
+                        <span class="spec-val">{{ val }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <!-- CTA buttons -->
+            <div class="detail-cta">
+                <button class="cta-add-cart" data-uuid="{{ product.uuid }}">
+                    Add to cart
+                </button>
+                <button class="cta-buy-now">
+                    Buy now
+                </button>
+            </div>
+
+        </div><!-- /.detail-left -->
+
+        <!-- Right column: main image -->
+        <div class="detail-right">
+            <div class="detail-image-wrap">
+                {% if primary_image %}
+                <img id="mainProductImage"
+                     src="{{ primary_image.image.url }}"
+                     alt="{{ primary_image.alt_text|default:product.title }}"
+                     class="detail-image">
+                {% elif category.icon %}
+                <img id="mainProductImage"
+                     src="{{ category.icon.url }}"
+                     alt="{{ product.title }}"
+                     class="detail-image"
+                     style="opacity:.5">
+                {% else %}
+                <div class="detail-image-placeholder">📦</div>
+                {% endif %}
+            </div>
+        </div><!-- /.detail-right -->
+
+    </div><!-- /.detail-main -->
+
+    <!-- ── Buy this instead ──────────────────────────────── -->
+    {% if similar_products %}
+    <section class="detail-similar">
+        <h2 class="similar-title">Buy this instead</h2>
+        <div class="similar-grid">
+            {% for p in similar_products %}
+            <a class="similar-card"
+               href="{% url 'products:product-detail' product_uuid=p.uuid %}">
+                <div class="similar-card__image-wrap">
+                    {% with p.primary_image as img %}
+                    {% if img %}
+                    <img src="{{ img.image.url }}"
+                         alt="{{ img.alt_text|default:p.title }}"
+                         class="similar-card__image"
+                         loading="lazy">
+                    {% else %}
+                    <div class="similar-card__placeholder">📦</div>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+                <div class="similar-card__body">
+                    {% if p.tags %}
+                    <div class="similar-card__tags">
+                        {% for tag in p.tags %}
+                        <span class="similar-tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <h3 class="similar-card__title">{{ p.title }}</h3>
+                    <p class="similar-card__desc">{{ p.description|truncatewords:10 }}</p>
+                    <div class="similar-card__footer">
+                        <span class="similar-card__price">${{ p.price }}</span>
+                        <div class="similar-card__actions" onclick="event.preventDefault()">
+                            <button class="btn-add-cart" data-uuid="{{ p.uuid }}">Add to cart</button>
+                            <button class="btn-buy-now"
+                                    data-uuid="{{ p.uuid }}"
+                                    data-url="{% url 'products:product-detail' product_uuid=p.uuid %}">
+                                Buy now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div><!-- /.detail-page -->
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/product_detail.js' %}"></script>
+{% endblock %}
