@@ -52,7 +52,6 @@ THIRD_PARTY_APPS = [
 APPS = [
     'core',
     'accounts',
-    'records',
     'questionnaires',
     'products',
 ]

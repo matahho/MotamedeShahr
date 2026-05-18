@@ -77,7 +77,7 @@ class QuestionnaireAdmin(admin.ModelAdmin):
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ['short_text', 'questionnaire', 'question_type', 'order', 'is_required', 'options_count']
+    list_display = ['questionnaire','short_text', 'question_type', 'order', 'is_required', 'options_count']
     list_filter = ['questionnaire__category', 'questionnaire', 'question_type', 'is_required']
     search_fields = ['text', 'questionnaire__name', 'questionnaire__category__name']
     ordering = ['questionnaire', 'order']

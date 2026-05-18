@@ -6,7 +6,12 @@ class Category(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     name = models.CharField(max_length=255)
     slug = models.SlugField(unique=True)
-    required_attributes = models.JSONField(default=dict)
+    required_attributes = models.JSONField(
+        default=list,
+        blank=True,
+        null=True,
+        help_text="Filterable attributes, e.g. [\"connectivity\"]",
+    )
 
     icon = models.ImageField(
         upload_to="categories/icons/",
