@@ -146,7 +146,7 @@ STATICFILES_DIRS = [
     FRONTEND_DIR / 'static',  # Points to frontend/static/
 ]
 
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = BASE_DIR.parent / 'staticfiles'
 
 
 
