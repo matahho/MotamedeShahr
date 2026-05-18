@@ -94,7 +94,7 @@ class ProductAdmin(admin.ModelAdmin):
             )
 
         rows_html = ''
-        for key, description in req.items():
+        for key in req:
             present = key in (obj.attributes or {})
             status_icon = '✓' if present else '✗'
             status_color = '#388e3c' if present else '#d32f2f'
@@ -102,7 +102,6 @@ class ProductAdmin(admin.ModelAdmin):
                 f'<tr>'
                 f'<td style="padding:5px 16px 5px 0;font-family:monospace;font-weight:600;'
                 f'color:#1a3bc1;white-space:nowrap">{key}</td>'
-                f'<td style="padding:5px 16px 5px 0;color:#374151">{description}</td>'
                 f'<td style="padding:5px 0;color:{status_color};font-weight:700">'
                 f'{status_icon} {"present" if present else "MISSING"}</td>'
                 f'</tr>'
@@ -114,7 +113,6 @@ class ProductAdmin(admin.ModelAdmin):
             '<th style="text-align:left;padding:0 16px 6px 0;color:#6b7280;'
             'font-size:11px;text-transform:uppercase;letter-spacing:.05em">Key</th>'
             '<th style="text-align:left;padding:0 16px 6px 0;color:#6b7280;'
-            'font-size:11px;text-transform:uppercase;letter-spacing:.05em">Description</th>'
             '<th style="text-align:left;padding:0 0 6px 0;color:#6b7280;'
             'font-size:11px;text-transform:uppercase;letter-spacing:.05em">Status</th>'
             '</tr></thead>'

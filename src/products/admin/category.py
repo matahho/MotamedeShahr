@@ -30,8 +30,8 @@ class CategoryAdmin(admin.ModelAdmin):
         if not keys:
             return format_html('<span style="color:#9ca3af">none</span>')
         pills = ''.join(
-            f'<code style="background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;'
-            f'padding:1px 6px;font-size:11px;margin-right:4px">{k}</code>'
+            f'<code style="background:#0000cc;border:1px solid #e5e7eb;border-radius:4px;'
+            f'padding:1px 6px;font-size:11px;margin-right:4px;">{k}</code>'
             for k in keys
         )
         return format_html(pills)
