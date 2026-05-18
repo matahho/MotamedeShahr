@@ -1,0 +1,16 @@
+#!/bin/bash
+set -e
+
+echo "Pulling latest code..."
+git pull
+
+echo "Building and restarting containers..."
+docker compose up --build -d
+
+echo "Running migrations..."
+docker compose exec web python manage.py migrate --noinput
+
+echo "Collecting static files..."
+docker compose exec web python manage.py collectstatic --noinput
+
+echo "Done. Server is up to date."
