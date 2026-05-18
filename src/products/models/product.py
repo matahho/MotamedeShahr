@@ -18,12 +18,14 @@ class Product(TimeStampedModel):
     tags = models.JSONField(
         default=list,
         blank=True,
+        null=True,
         help_text="Display tags shown on product cards, e.g. [\"Wireless\", \"Premium\"]",
     )
 
     attributes = models.JSONField(
         default=dict,
         blank=True,
+        null=True,
         help_text="Filterable technical attributes, e.g. {\"connectivity\": \"wireless\"}",
     )
     is_available = models.BooleanField(default=True)

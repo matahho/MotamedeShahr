@@ -9,6 +9,7 @@ class Category(models.Model):
     required_attributes = models.JSONField(
         default=list,
         blank=True,
+        null=True,
         help_text="Filterable attributes, e.g. [\"connectivity\"]",
     )
 
