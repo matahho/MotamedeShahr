@@ -7,10 +7,11 @@ class Category(models.Model):
     name = models.CharField(max_length=255)
     slug = models.SlugField(unique=True)
     required_attributes = models.JSONField(
-        default=list,
+        default=dict,
         blank=True,
         null=True,
-        help_text="Filterable attributes, e.g. [\"connectivity\"]",
+        help_text="Filterable attributes, {\"key\": \"human-readable description\"} "
+                  "— e.g. {\"connectivity\": \"How the device connects (wireless/wired)\""
     )
 
     icon = models.ImageField(

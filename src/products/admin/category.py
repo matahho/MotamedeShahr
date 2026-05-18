@@ -26,7 +26,11 @@ class CategoryAdmin(admin.ModelAdmin):
     # ── list column ───────────────────────────────────────────────
 
     def required_attrs_summary(self, obj):
-        keys = list((obj.required_attributes or []))
+        print(obj)
+        print(obj.required_attributes)
+        if not obj.required_attributes:
+            return format_html('<span style="color:#9ca3af">none</span>')
+        keys = list((obj.required_attributes.keys() or []))
         if not keys:
             return format_html('<span style="color:#9ca3af">none</span>')
         pills = ''.join(
