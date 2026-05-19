@@ -31,6 +31,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = environ.get('ALLOWED_HOSTS', '').split(',')
 
+CSRF_TRUSTED_ORIGINS = environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+
 
 # Application definition
 
