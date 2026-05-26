@@ -10,9 +10,9 @@ sleep 10
 docker-compose up --build -d
 
 echo "Running migrations..."
-docker-compose exec web python manage.py migrate --noinput
+docker-compose exec -T web python manage.py migrate --noinput
 
 echo "Collecting static files..."
-docker-compose exec web python manage.py collectstatic --noinput
+docker-compose exec -T web python manage.py collectstatic --noinput
 
 echo "Done. Server is up to date."
