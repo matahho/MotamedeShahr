@@ -91,7 +91,7 @@ jobs:
         working-directory: src/
 
   # ──────────────────────────────────────────────
-  # Stage 3 — Deploy (SSH → update.sh on server)
+  # Stage 3 — Deploy (SSH → build.sh on server)
   # ──────────────────────────────────────────────
   deploy:
     name: Deploy
@@ -110,4 +110,4 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           script: |
             cd ${{ secrets.PROJECT_PATH }}
-            bash update.sh
+            bash build.sh
