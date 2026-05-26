@@ -27,7 +27,7 @@ jobs:
         run: pip install pipenv
 
       - name: Install dependencies
-        run: pipenv install --system --deploy
+        run: pipenv install --deploy --ignore-pipfile
 
       - name: Run flake8
         run: flake8 src/
