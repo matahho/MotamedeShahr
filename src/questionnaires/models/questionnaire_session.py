@@ -3,21 +3,21 @@ import uuid
 
 
 class QuestionnaireSessionStatus(models.TextChoices):
-    ABANDONED = ('Abandoned', 'Abandoned')
-    IN_PROGRESS = ('In Progress', 'In Progress')
-    COMPLETED = ('Completed', 'Completed')
+    ABANDONED = ("Abandoned", "Abandoned")
+    IN_PROGRESS = ("In Progress", "In Progress")
+    COMPLETED = ("Completed", "Completed")
 
 
 class QuestionnaireSession(models.Model):
     user = models.ForeignKey(
-        'accounts.User',
+        "accounts.User",
         on_delete=models.CASCADE,
-        related_name='questionnaire_sessions',
+        related_name="questionnaire_sessions",
         null=True,
         blank=True,
     )
     questionnaire = models.ForeignKey(
-        'questionnaires.Questionnaire', on_delete=models.CASCADE
+        "questionnaires.Questionnaire", on_delete=models.CASCADE
     )
     uuid = models.UUIDField(
         unique=True, db_index=True, default=uuid.uuid4, editable=False
@@ -30,4 +30,4 @@ class QuestionnaireSession(models.Model):
     completed_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
-        return f'Session {self.uuid} - {self.status}'
+        return f"Session {self.uuid} - {self.status}"

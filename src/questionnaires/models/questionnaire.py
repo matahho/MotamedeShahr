@@ -6,9 +6,9 @@ class Questionnaire(TimeStampedModel):
 
     name = models.CharField(max_length=200)
     category = models.ForeignKey(
-        'products.Category', on_delete=models.CASCADE, related_name='questionnaires'
+        "products.Category", on_delete=models.CASCADE, related_name="questionnaires"
     )
     version = models.PositiveIntegerField(default=1)
 
     def __str__(self):
-        return f'{self.name} v{self.version}'
+        return f"{self.name} v{self.version}"

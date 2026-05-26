@@ -6,13 +6,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('products', '0003_product_tags_is_available_productimage'),
+        ("products", "0003_product_tags_is_available_productimage"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='category',
-            name='required_attributes',
+            model_name="category",
+            name="required_attributes",
             field=models.JSONField(
                 blank=True,
                 default=list,

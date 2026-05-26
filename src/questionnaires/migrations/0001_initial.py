@@ -14,180 +14,180 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('products', '0001_initial'),
+        ("products", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Question',
+            name="Question",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'created',
+                    "created",
                     model_utils.fields.AutoCreatedField(
                         default=django.utils.timezone.now,
                         editable=False,
-                        verbose_name='created',
+                        verbose_name="created",
                     ),
                 ),
                 (
-                    'modified',
+                    "modified",
                     model_utils.fields.AutoLastModifiedField(
                         default=django.utils.timezone.now,
                         editable=False,
-                        verbose_name='modified',
+                        verbose_name="modified",
                     ),
                 ),
-                ('text', models.CharField(max_length=1023)),
+                ("text", models.CharField(max_length=1023)),
                 (
-                    'question_type',
+                    "question_type",
                     models.CharField(
                         choices=[
-                            ('single_choice', 'Single Choice'),
-                            ('multiple_choice', 'Multiple Choice'),
+                            ("single_choice", "Single Choice"),
+                            ("multiple_choice", "Multiple Choice"),
                         ],
                         max_length=200,
                     ),
                 ),
-                ('order', models.PositiveIntegerField(default=0)),
-                ('is_required', models.BooleanField(default=True)),
+                ("order", models.PositiveIntegerField(default=0)),
+                ("is_required", models.BooleanField(default=True)),
             ],
             options={
-                'abstract': False,
+                "abstract": False,
             },
         ),
         migrations.CreateModel(
-            name='Questionnaire',
+            name="Questionnaire",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'created',
+                    "created",
                     model_utils.fields.AutoCreatedField(
                         default=django.utils.timezone.now,
                         editable=False,
-                        verbose_name='created',
+                        verbose_name="created",
                     ),
                 ),
                 (
-                    'modified',
+                    "modified",
                     model_utils.fields.AutoLastModifiedField(
                         default=django.utils.timezone.now,
                         editable=False,
-                        verbose_name='modified',
+                        verbose_name="modified",
                     ),
                 ),
-                ('name', models.CharField(max_length=200)),
-                ('version', models.PositiveIntegerField(default=1)),
+                ("name", models.CharField(max_length=200)),
+                ("version", models.PositiveIntegerField(default=1)),
                 (
-                    'category',
+                    "category",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='questionnaires',
-                        to='products.category',
+                        related_name="questionnaires",
+                        to="products.category",
                     ),
                 ),
             ],
             options={
-                'abstract': False,
+                "abstract": False,
             },
         ),
         migrations.CreateModel(
-            name='QuestionOption',
+            name="QuestionOption",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
-                ('value', models.CharField(max_length=100)),
-                ('order', models.PositiveIntegerField(default=0)),
+                ("value", models.CharField(max_length=100)),
+                ("order", models.PositiveIntegerField(default=0)),
                 (
-                    'question',
+                    "question",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='options',
-                        to='questionnaires.question',
+                        related_name="options",
+                        to="questionnaires.question",
                     ),
                 ),
             ],
         ),
         migrations.CreateModel(
-            name='QuestionnaireSession',
+            name="QuestionnaireSession",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'uuid',
+                    "uuid",
                     models.UUIDField(
                         db_index=True, default=uuid.uuid4, editable=False, unique=True
                     ),
                 ),
                 (
-                    'status',
+                    "status",
                     models.CharField(
                         choices=[
-                            ('ABANDONED', 'Abandoned'),
-                            ('IN_PROGRESS', 'In Progress'),
-                            ('COMPLETED', 'Completed'),
+                            ("ABANDONED", "Abandoned"),
+                            ("IN_PROGRESS", "In Progress"),
+                            ("COMPLETED", "Completed"),
                         ],
                         max_length=31,
                     ),
                 ),
-                ('started_at', models.DateTimeField(auto_now_add=True)),
-                ('completed_at', models.DateTimeField(blank=True, null=True)),
+                ("started_at", models.DateTimeField(auto_now_add=True)),
+                ("completed_at", models.DateTimeField(blank=True, null=True)),
                 (
-                    'questionnaire',
+                    "questionnaire",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to='questionnaires.questionnaire',
+                        to="questionnaires.questionnaire",
                     ),
                 ),
                 (
-                    'user',
+                    "user",
                     models.ForeignKey(
                         blank=True,
                         null=True,
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='questionnaire_sessions',
+                        related_name="questionnaire_sessions",
                         to=settings.AUTH_USER_MODEL,
                     ),
                 ),
             ],
         ),
         migrations.AddField(
-            model_name='question',
-            name='questionnaire',
+            model_name="question",
+            name="questionnaire",
             field=models.ForeignKey(
                 on_delete=django.db.models.deletion.CASCADE,
-                related_name='questions',
-                to='questionnaires.questionnaire',
+                related_name="questions",
+                to="questionnaires.questionnaire",
             ),
         ),
     ]

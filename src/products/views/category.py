@@ -15,23 +15,23 @@ logger = logging.getLogger(__name__)
 class CategorySelectionView(View):
 
     def get(self, request):
-        categories = Category.objects.all().order_by('name')
+        categories = Category.objects.all().order_by("name")
         context = {
-            'categories': categories,
+            "categories": categories,
         }
-        return render(request, 'shop/homepage.html', context)
+        return render(request, "shop/homepage.html", context)
 
     def post(self, request):
-        category_uuid = request.POST.get('category_uuid')
+        category_uuid = request.POST.get("category_uuid")
         category = get_object_or_404(Category, uuid=category_uuid)
-        questionnaire = category.questionnaires.order_by('-version').first()
+        questionnaire = category.questionnaires.order_by("-version").first()
 
         if not questionnaire:
-            logger.error(f'No questionnaire available for this category: {category}')
+            logger.error(f"No questionnaire available for this category: {category}")
             return JsonResponse(
                 {
-                    'status': 'error',
-                    'error': 'No questionnaire available for this category',
+                    "status": "error",
+                    "error": "No questionnaire available for this category",
                 },
                 status=404,
             )
@@ -42,9 +42,9 @@ class CategorySelectionView(View):
             status=QuestionnaireSessionStatus.IN_PROGRESS,
         )
         questionnaire_redirect_url = reverse(
-            'questionnaires:product-questionnaires',
-            kwargs={'questionnaire_session_uuid': str(questionnaire_session.uuid)},
+            "questionnaires:product-questionnaires",
+            kwargs={"questionnaire_session_uuid": str(questionnaire_session.uuid)},
         )
         return JsonResponse(
-            {'status': 'ok', 'redirect_url': questionnaire_redirect_url}
+            {"status": "ok", "redirect_url": questionnaire_redirect_url}
         )

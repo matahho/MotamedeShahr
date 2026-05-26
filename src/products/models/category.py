@@ -15,7 +15,7 @@ class Category(models.Model):
     )
 
     icon = models.ImageField(
-        upload_to='categories/icons/', null=True, blank=True, help_text='Category icon'
+        upload_to="categories/icons/", null=True, blank=True, help_text="Category icon"
     )
 
     def __str__(self):

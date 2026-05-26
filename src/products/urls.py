@@ -4,18 +4,18 @@ from django.urls import path
 from .views.product_detail import ProductDetailView
 from .views.session_results import SessionResultsView
 
-app_name = 'products'
+app_name = "products"
 
 urlpatterns = [
-    path('', CategorySelectionView.as_view(), name='category-selection'),
+    path("", CategorySelectionView.as_view(), name="category-selection"),
     path(
-        'results/<uuid:questionnaire_session_uuid>/',
+        "results/<uuid:questionnaire_session_uuid>/",
         SessionResultsView.as_view(),
-        name='session-results',
+        name="session-results",
     ),
     path(
-        'product/<uuid:product_uuid>/',
+        "product/<uuid:product_uuid>/",
         ProductDetailView.as_view(),
-        name='product-detail',
+        name="product-detail",
     ),
 ]

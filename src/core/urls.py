@@ -22,16 +22,16 @@ from django.conf import settings
 from django.views.generic import TemplateView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include('products.urls')),
-    path('questionnaires/', include('questionnaires.urls')),
+    path("admin/", admin.site.urls),
+    path("", include("products.urls")),
+    path("questionnaires/", include("questionnaires.urls")),
     path(
-        'about/', TemplateView.as_view(template_name='pages/about.html'), name='about'
+        "about/", TemplateView.as_view(template_name="pages/about.html"), name="about"
     ),
     path(
-        'contact/',
-        TemplateView.as_view(template_name='pages/contact.html'),
-        name='contact',
+        "contact/",
+        TemplateView.as_view(template_name="pages/contact.html"),
+        name="contact",
     ),
 ]
 

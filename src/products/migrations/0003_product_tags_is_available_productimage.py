@@ -5,13 +5,13 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('products', '0002_category_icon'),
+        ("products", "0002_category_icon"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='product',
-            name='tags',
+            model_name="product",
+            name="tags",
             field=models.JSONField(
                 blank=True,
                 default=list,
@@ -19,13 +19,13 @@ class Migration(migrations.Migration):
             ),
         ),
         migrations.AddField(
-            model_name='product',
-            name='is_available',
+            model_name="product",
+            name="is_available",
             field=models.BooleanField(default=True),
         ),
         migrations.AlterField(
-            model_name='product',
-            name='attributes',
+            model_name="product",
+            name="attributes",
             field=models.JSONField(
                 blank=True,
                 default=dict,
@@ -33,41 +33,41 @@ class Migration(migrations.Migration):
             ),
         ),
         migrations.AlterField(
-            model_name='product',
-            name='category',
+            model_name="product",
+            name="category",
             field=models.ForeignKey(
                 on_delete=django.db.models.deletion.PROTECT,
-                related_name='products',
-                to='products.category',
+                related_name="products",
+                to="products.category",
             ),
         ),
         migrations.CreateModel(
-            name='ProductImage',
+            name="ProductImage",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
-                ('image', models.ImageField(upload_to='products/images/')),
-                ('alt_text', models.CharField(blank=True, max_length=255)),
-                ('order', models.PositiveIntegerField(default=0)),
-                ('is_primary', models.BooleanField(default=False)),
+                ("image", models.ImageField(upload_to="products/images/")),
+                ("alt_text", models.CharField(blank=True, max_length=255)),
+                ("order", models.PositiveIntegerField(default=0)),
+                ("is_primary", models.BooleanField(default=False)),
                 (
-                    'product',
+                    "product",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='images',
-                        to='products.product',
+                        related_name="images",
+                        to="products.product",
                     ),
                 ),
             ],
             options={
-                'ordering': ['order'],
+                "ordering": ["order"],
             },
         ),
     ]

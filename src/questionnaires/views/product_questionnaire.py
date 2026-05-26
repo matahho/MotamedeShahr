@@ -26,18 +26,18 @@ class ProductQuestionnaireView(View):
         )
         questions = (
             Question.objects.filter(questionnaire_id=session.questionnaire_id)
-            .prefetch_related('options')
-            .order_by('order', 'created')
+            .prefetch_related("options")
+            .order_by("order", "created")
         )
 
         category = session.questionnaire.category
         context = {
-            'session': session,
-            'questions': questions,
-            'questions_count': questions.count(),
-            'category': category,
+            "session": session,
+            "questions": questions,
+            "questions_count": questions.count(),
+            "category": category,
         }
-        return render(request, 'shop/questionnaire.html', context)
+        return render(request, "shop/questionnaire.html", context)
 
     def post(self, request, questionnaire_session_uuid):
         session = get_object_or_404(
@@ -50,17 +50,17 @@ class ProductQuestionnaireView(View):
             data = json.loads(request.body)
         except (json.JSONDecodeError, ValueError):
             return JsonResponse(
-                {'status': 'error', 'error': 'Invalid JSON'}, status=400
+                {"status": "error", "error": "Invalid JSON"}, status=400
             )
 
-        answers_data = data.get('answers', [])
+        answers_data = data.get("answers", [])
         questionnaire_question_ids = set(
-            session.questionnaire.questions.values_list('id', flat=True)
+            session.questionnaire.questions.values_list("id", flat=True)
         )
 
         for item in answers_data:
-            question_id = item.get('question_id')
-            option_ids = item.get('option_ids', [])
+            question_id = item.get("question_id")
+            option_ids = item.get("option_ids", [])
 
             if not question_id or question_id not in questionnaire_question_ids:
                 continue
@@ -75,7 +75,7 @@ class ProductQuestionnaireView(View):
         session.save()
 
         redirect_url = reverse(
-            'products:session-results',
-            kwargs={'questionnaire_session_uuid': str(session.uuid)},
+            "products:session-results",
+            kwargs={"questionnaire_session_uuid": str(session.uuid)},
         )
-        return JsonResponse({'status': 'ok', 'redirect_url': redirect_url})
+        return JsonResponse({"status": "ok", "redirect_url": redirect_url})

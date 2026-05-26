@@ -9,13 +9,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('questionnaires', '0001_initial'),
+        ("questionnaires", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='questionoption',
-            name='product_filter',
+            model_name="questionoption",
+            name="product_filter",
             field=models.JSONField(
                 blank=True,
                 default=dict,
@@ -23,69 +23,69 @@ class Migration(migrations.Migration):
             ),
         ),
         migrations.AlterField(
-            model_name='questionnairesession',
-            name='status',
+            model_name="questionnairesession",
+            name="status",
             field=models.CharField(
                 choices=[
-                    ('Abandoned', 'Abandoned'),
-                    ('In Progress', 'In Progress'),
-                    ('Completed', 'Completed'),
+                    ("Abandoned", "Abandoned"),
+                    ("In Progress", "In Progress"),
+                    ("Completed", "Completed"),
                 ],
                 max_length=31,
             ),
         ),
         migrations.CreateModel(
-            name='Answer',
+            name="Answer",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'created',
+                    "created",
                     model_utils.fields.AutoCreatedField(
                         default=django.utils.timezone.now,
                         editable=False,
-                        verbose_name='created',
+                        verbose_name="created",
                     ),
                 ),
                 (
-                    'modified',
+                    "modified",
                     model_utils.fields.AutoLastModifiedField(
                         default=django.utils.timezone.now,
                         editable=False,
-                        verbose_name='modified',
+                        verbose_name="modified",
                     ),
                 ),
                 (
-                    'question',
+                    "question",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to='questionnaires.question',
+                        to="questionnaires.question",
                     ),
                 ),
                 (
-                    'selected_options',
+                    "selected_options",
                     models.ManyToManyField(
-                        blank=True, related_name='+', to='questionnaires.questionoption'
+                        blank=True, related_name="+", to="questionnaires.questionoption"
                     ),
                 ),
                 (
-                    'session',
+                    "session",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='answers',
-                        to='questionnaires.questionnairesession',
+                        related_name="answers",
+                        to="questionnaires.questionnairesession",
                     ),
                 ),
             ],
             options={
-                'unique_together': {('session', 'question')},
+                "unique_together": {("session", "question")},
             },
         ),
     ]
