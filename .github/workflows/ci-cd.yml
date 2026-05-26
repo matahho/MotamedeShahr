@@ -1,0 +1,113 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ──────────────────────────────────────────────
+  # Stage 1 — Lint (flake8 + black)
+  # ──────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pipenv
+        run: pip install pipenv
+
+      - name: Install dependencies
+        run: pipenv install --system --deploy
+
+      - name: Run flake8
+        run: flake8 src/
+
+      - name: Run black (check mode)
+        run: black --check src/
+
+  # ──────────────────────────────────────────────
+  # Stage 2 — Tests (pytest)
+  # ──────────────────────────────────────────────
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: lint
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: motamede_shahr_test
+          POSTGRES_USER: mahdi
+          POSTGRES_PASSWORD: mahdi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_SETTINGS_MODULE: core.settings.test
+      DB_ENGINE: django.db.backends.postgresql_psycopg2
+      DB_NAME: motamede_shahr_test
+      DB_USER: mahdi
+      DB_PASSWORD: mahdi
+      DB_HOST: localhost
+      DB_PORT: 5432
+      SECRET_KEY: ci-secret-key-not-for-production
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      CSRF_TRUSTED_ORIGINS: http://localhost
+      ENVIRONMENT_NAME: ci
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pipenv
+        run: pip install pipenv
+
+      - name: Install dependencies
+        run: pipenv install --system --deploy
+
+      - name: Run pytest
+        run: pytest --tb=short -q
+        working-directory: src/
+
+  # ──────────────────────────────────────────────
+  # Stage 3 — Deploy (SSH → update.sh on server)
+  # ──────────────────────────────────────────────
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: test
+    # Only deploy on pushes to main, not on PRs
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy to server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          script: |
+            cd ${{ secrets.PROJECT_PATH }}
+            bash update.sh
