@@ -19,14 +19,20 @@ class ProductImageInline(admin.TabularInline):
                 obj.image.url,
             )
         return '—'
+
     preview.short_description = 'Preview'
 
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = [
-        'title', 'category', 'price', 'is_available',
-        'images_count', 'tag_list_display', 'created',
+        'title',
+        'category',
+        'price',
+        'is_available',
+        'images_count',
+        'tag_list_display',
+        'created',
     ]
     list_filter = ['category', 'is_available']
     list_editable = ['is_available']
@@ -35,19 +41,25 @@ class ProductAdmin(admin.ModelAdmin):
     inlines = [ProductImageInline]
 
     fieldsets = [
-        (None, {
-            'fields': ['category', 'title', 'description', 'price', 'is_available'],
-        }),
-        ('Discoverability', {
-            'fields': ['tags', 'attributes', 'required_attributes_guide'],
-            'description': (
-                '<b>tags</b>: display labels shown on product cards, e.g. <code>["Wireless", "Premium"]</code><br>'
-                '<b>attributes</b>: filterable specs matched against questionnaire answers, '
-                'e.g. <code>{"connectivity": "wireless", "tier": "premium"}</code><br>'
-                '<b>Required attributes guide</b> (read-only): keys the selected category requires '
-                'inside <i>attributes</i>.'
-            ),
-        }),
+        (
+            None,
+            {
+                'fields': ['category', 'title', 'description', 'price', 'is_available'],
+            },
+        ),
+        (
+            'Discoverability',
+            {
+                'fields': ['tags', 'attributes', 'required_attributes_guide'],
+                'description': (
+                    '<b>tags</b>: display labels shown on product cards, e.g. <code>["Wireless", "Premium"]</code><br>'
+                    '<b>attributes</b>: filterable specs matched against questionnaire answers, '
+                    'e.g. <code>{"connectivity": "wireless", "tier": "premium"}</code><br>'
+                    '<b>Required attributes guide</b> (read-only): keys the selected category requires '
+                    'inside <i>attributes</i>.'
+                ),
+            },
+        ),
     ]
     readonly_fields = ['required_attributes_guide']
 
@@ -56,7 +68,10 @@ class ProductAdmin(admin.ModelAdmin):
     def images_count(self, obj):
         count = obj.images_count_annotation
         color = '#d32f2f' if count == 0 else '#388e3c'
-        return format_html('<span style="color:{};font-weight:600">{}</span>', color, count)
+        return format_html(
+            '<span style="color:{};font-weight:600">{}</span>', color, count
+        )
+
     images_count.short_description = 'Images'
     images_count.admin_order_field = 'images_count_annotation'
 
@@ -70,6 +85,7 @@ class ProductAdmin(admin.ModelAdmin):
             for t in tags[:4]
         )
         return format_html(pills)
+
     tag_list_display.short_description = 'Tags'
 
     # ── form field: required attributes guide ─────────────────────
@@ -120,11 +136,13 @@ class ProductAdmin(admin.ModelAdmin):
             '</table>',
             format_html(rows_html),
         )
+
     required_attributes_guide.short_description = 'Required attributes guide'
 
     def get_queryset(self, request):
         return (
-            super().get_queryset(request)
+            super()
+            .get_queryset(request)
             .select_related('category')
             .annotate(images_count_annotation=Count('images'))
         )

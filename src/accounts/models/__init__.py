@@ -1,1 +1,1 @@
-from .users import User # NoQA
+from .users import User  # NoQA

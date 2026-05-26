@@ -4,7 +4,7 @@ from django.urls import path
 from .views.product_detail import ProductDetailView
 from .views.session_results import SessionResultsView
 
-app_name = "products"
+app_name = 'products'
 
 urlpatterns = [
     path('', CategorySelectionView.as_view(), name='category-selection'),

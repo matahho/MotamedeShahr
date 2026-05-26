@@ -13,11 +13,21 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='product',
             name='attributes',
-            field=models.JSONField(blank=True, default=dict, help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}', null=True),
+            field=models.JSONField(
+                blank=True,
+                default=dict,
+                help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}',
+                null=True,
+            ),
         ),
         migrations.AlterField(
             model_name='product',
             name='tags',
-            field=models.JSONField(blank=True, default=list, help_text='Display tags shown on product cards, e.g. ["Wireless", "Premium"]', null=True),
+            field=models.JSONField(
+                blank=True,
+                default=list,
+                help_text='Display tags shown on product cards, e.g. ["Wireless", "Premium"]',
+                null=True,
+            ),
         ),
     ]

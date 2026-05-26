@@ -10,17 +10,13 @@ class Category(models.Model):
         default=dict,
         blank=True,
         null=True,
-        help_text="Filterable attributes, {\"key\": \"human-readable description\"} "
-                  "— e.g. {\"connectivity\": \"How the device connects (wireless/wired)\""
+        help_text='Filterable attributes, {"key": "human-readable description"} '
+        '— e.g. {"connectivity": "How the device connects (wireless/wired)"',
     )
 
     icon = models.ImageField(
-        upload_to="categories/icons/",
-        null=True,
-        blank=True,
-        help_text="Category icon"
+        upload_to='categories/icons/', null=True, blank=True, help_text='Category icon'
     )
-
 
     def __str__(self):
         return self.name

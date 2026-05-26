@@ -13,15 +13,14 @@ class SessionResultsView(View):
         session = get_object_or_404(
             QuestionnaireSession,
             uuid=questionnaire_session_uuid,
-            status=QuestionnaireSessionStatus.COMPLETED
+            status=QuestionnaireSessionStatus.COMPLETED,
         )
         category = session.questionnaire.category
 
         # Build attribute filter from all selected options
         combined_filter = {}
         answers = list(
-            session.answers
-            .select_related('question')
+            session.answers.select_related('question')
             .prefetch_related('selected_options')
             .order_by('question__order')
         )
@@ -37,7 +36,8 @@ class SessionResultsView(View):
             products_qs = products_qs.filter(attributes__contains=combined_filter)
         if search_query:
             products_qs = products_qs.filter(
-                Q(title__icontains=search_query) | Q(description__icontains=search_query)
+                Q(title__icontains=search_query)
+                | Q(description__icontains=search_query)
             )
         products_qs = products_qs.order_by('title')
 
@@ -48,7 +48,9 @@ class SessionResultsView(View):
         # Prefetch primary images for this page only — avoids N+1
         page_ids = [p.pk for p in page_obj]
         images_map: dict[int, list] = {}
-        for img in ProductImage.objects.filter(product_id__in=page_ids).order_by('order'):
+        for img in ProductImage.objects.filter(product_id__in=page_ids).order_by(
+            'order'
+        ):
             images_map.setdefault(img.product_id, []).append(img)
         for product in page_obj:
             product._prefetched_images = images_map.get(product.pk, [])

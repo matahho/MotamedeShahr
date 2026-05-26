@@ -4,10 +4,13 @@ from django.urls import reverse
 from django.views import View
 from products.models import Category
 import logging
-from questionnaires.models import Questionnaire, QuestionnaireSession, QuestionnaireSessionStatus
-
+from questionnaires.models import (
+    QuestionnaireSession,
+    QuestionnaireSessionStatus,
+)
 
 logger = logging.getLogger(__name__)
+
 
 class CategorySelectionView(View):
 
@@ -24,10 +27,13 @@ class CategorySelectionView(View):
         questionnaire = category.questionnaires.order_by('-version').first()
 
         if not questionnaire:
-            logger.error(f"No questionnaire available for this category: {category}")
+            logger.error(f'No questionnaire available for this category: {category}')
             return JsonResponse(
-                {'status': 'error', 'error': 'No questionnaire available for this category'},
-                status=404
+                {
+                    'status': 'error',
+                    'error': 'No questionnaire available for this category',
+                },
+                status=404,
             )
 
         questionnaire_session = QuestionnaireSession.objects.create(
@@ -37,7 +43,8 @@ class CategorySelectionView(View):
         )
         questionnaire_redirect_url = reverse(
             'questionnaires:product-questionnaires',
-            kwargs={'questionnaire_session_uuid': str(questionnaire_session.uuid)}
+            kwargs={'questionnaire_session_uuid': str(questionnaire_session.uuid)},
         )
-        return JsonResponse({'status': 'ok', 'redirect_url': questionnaire_redirect_url})
-
+        return JsonResponse(
+            {'status': 'ok', 'redirect_url': questionnaire_redirect_url}
+        )

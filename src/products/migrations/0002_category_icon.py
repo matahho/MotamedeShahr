@@ -13,6 +13,11 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='category',
             name='icon',
-            field=models.ImageField(blank=True, help_text='Category icon', null=True, upload_to='categories/icons/'),
+            field=models.ImageField(
+                blank=True,
+                help_text='Category icon',
+                null=True,
+                upload_to='categories/icons/',
+            ),
         ),
     ]

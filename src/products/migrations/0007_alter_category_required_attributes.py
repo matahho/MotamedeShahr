@@ -13,6 +13,11 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='category',
             name='required_attributes',
-            field=models.JSONField(blank=True, default=dict, help_text='Filterable attributes, {"key": "human-readable description"} — e.g. {"connectivity": "How the device connects (wireless/wired)"', null=True),
+            field=models.JSONField(
+                blank=True,
+                default=dict,
+                help_text='Filterable attributes, {"key": "human-readable description"} — e.g. {"connectivity": "How the device connects (wireless/wired)"',
+                null=True,
+            ),
         ),
     ]

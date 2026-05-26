@@ -12,6 +12,7 @@ from questionnaires.models import (
     QuestionnaireSession,
     QuestionnaireSessionStatus,
 )
+
 # Note: Answer is used only in POST (saving answers), not GET
 
 
@@ -21,11 +22,10 @@ class ProductQuestionnaireView(View):
         session = get_object_or_404(
             QuestionnaireSession,
             uuid=questionnaire_session_uuid,
-            status=QuestionnaireSessionStatus.IN_PROGRESS
+            status=QuestionnaireSessionStatus.IN_PROGRESS,
         )
         questions = (
-            Question.objects
-            .filter(questionnaire_id=session.questionnaire_id)
+            Question.objects.filter(questionnaire_id=session.questionnaire_id)
             .prefetch_related('options')
             .order_by('order', 'created')
         )
@@ -43,13 +43,15 @@ class ProductQuestionnaireView(View):
         session = get_object_or_404(
             QuestionnaireSession,
             uuid=questionnaire_session_uuid,
-            status=QuestionnaireSessionStatus.IN_PROGRESS
+            status=QuestionnaireSessionStatus.IN_PROGRESS,
         )
 
         try:
             data = json.loads(request.body)
         except (json.JSONDecodeError, ValueError):
-            return JsonResponse({'status': 'error', 'error': 'Invalid JSON'}, status=400)
+            return JsonResponse(
+                {'status': 'error', 'error': 'Invalid JSON'}, status=400
+            )
 
         answers_data = data.get('answers', [])
         questionnaire_question_ids = set(
@@ -64,8 +66,7 @@ class ProductQuestionnaireView(View):
                 continue
 
             answer, _ = Answer.objects.get_or_create(
-                session=session,
-                question_id=question_id
+                session=session, question_id=question_id
             )
             answer.selected_options.set(option_ids)
 
@@ -75,6 +76,6 @@ class ProductQuestionnaireView(View):
 
         redirect_url = reverse(
             'products:session-results',
-            kwargs={'questionnaire_session_uuid': str(session.uuid)}
+            kwargs={'questionnaire_session_uuid': str(session.uuid)},
         )
         return JsonResponse({'status': 'ok', 'redirect_url': redirect_url})

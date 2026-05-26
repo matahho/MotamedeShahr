@@ -8,14 +8,15 @@ class ProductDetailView(View):
 
     def _get_similar_products(self, product):
         similar_qs = (
-            Product.objects
-            .filter(category=product.category, is_available=True)
+            Product.objects.filter(category=product.category, is_available=True)
             .exclude(pk=product.pk)
             .order_by('?')[:3]
         )
         similar_ids = [p.pk for p in similar_qs]
         sim_images_map: dict[int, list] = {}
-        for img in ProductImage.objects.filter(product_id__in=similar_ids).order_by('order'):
+        for img in ProductImage.objects.filter(product_id__in=similar_ids).order_by(
+            'order'
+        ):
             sim_images_map.setdefault(img.product_id, []).append(img)
         similar_products = list(similar_qs)
         for p in similar_products:
@@ -26,7 +27,9 @@ class ProductDetailView(View):
         product = get_object_or_404(Product, uuid=product_uuid, is_available=True)
 
         images = list(product.images.order_by('order'))
-        primary_image = next((img for img in images if img.is_primary), images[0] if images else None)
+        primary_image = next(
+            (img for img in images if img.is_primary), images[0] if images else None
+        )
 
         context = {
             'product': product,

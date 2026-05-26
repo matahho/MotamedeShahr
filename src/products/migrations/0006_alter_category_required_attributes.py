@@ -13,6 +13,11 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='category',
             name='required_attributes',
-            field=models.JSONField(blank=True, default=list, help_text='Filterable attributes, e.g. ["connectivity"]', null=True),
+            field=models.JSONField(
+                blank=True,
+                default=list,
+                help_text='Filterable attributes, e.g. ["connectivity"]',
+                null=True,
+            ),
         ),
     ]

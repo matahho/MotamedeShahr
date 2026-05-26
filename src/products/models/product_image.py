@@ -16,4 +16,4 @@ class ProductImage(models.Model):
         ordering = ['order']
 
     def __str__(self):
-        return f"{self.product.title} – image {self.order}"
+        return f'{self.product.title} – image {self.order}'

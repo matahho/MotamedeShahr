@@ -16,22 +16,73 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='questionoption',
             name='product_filter',
-            field=models.JSONField(blank=True, default=dict, help_text='Product attribute key-value pairs to filter by when this option is selected. E.g. {"connectivity": "wireless"}'),
+            field=models.JSONField(
+                blank=True,
+                default=dict,
+                help_text='Product attribute key-value pairs to filter by when this option is selected. E.g. {"connectivity": "wireless"}',
+            ),
         ),
         migrations.AlterField(
             model_name='questionnairesession',
             name='status',
-            field=models.CharField(choices=[('Abandoned', 'Abandoned'), ('In Progress', 'In Progress'), ('Completed', 'Completed')], max_length=31),
+            field=models.CharField(
+                choices=[
+                    ('Abandoned', 'Abandoned'),
+                    ('In Progress', 'In Progress'),
+                    ('Completed', 'Completed'),
+                ],
+                max_length=31,
+            ),
         ),
         migrations.CreateModel(
             name='Answer',
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('created', model_utils.fields.AutoCreatedField(default=django.utils.timezone.now, editable=False, verbose_name='created')),
-                ('modified', model_utils.fields.AutoLastModifiedField(default=django.utils.timezone.now, editable=False, verbose_name='modified')),
-                ('question', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='questionnaires.question')),
-                ('selected_options', models.ManyToManyField(blank=True, related_name='+', to='questionnaires.questionoption')),
-                ('session', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='answers', to='questionnaires.questionnairesession')),
+                (
+                    'id',
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name='ID',
+                    ),
+                ),
+                (
+                    'created',
+                    model_utils.fields.AutoCreatedField(
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name='created',
+                    ),
+                ),
+                (
+                    'modified',
+                    model_utils.fields.AutoLastModifiedField(
+                        default=django.utils.timezone.now,
+                        editable=False,
+                        verbose_name='modified',
+                    ),
+                ),
+                (
+                    'question',
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to='questionnaires.question',
+                    ),
+                ),
+                (
+                    'selected_options',
+                    models.ManyToManyField(
+                        blank=True, related_name='+', to='questionnaires.questionoption'
+                    ),
+                ),
+                (
+                    'session',
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name='answers',
+                        to='questionnaires.questionnairesession',
+                    ),
+                ),
             ],
             options={
                 'unique_together': {('session', 'question')},
