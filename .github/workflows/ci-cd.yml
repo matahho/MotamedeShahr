@@ -111,4 +111,5 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           script: |
             cd ${{ secrets.PROJECT_PATH }}
+            git pull
             bash build.sh

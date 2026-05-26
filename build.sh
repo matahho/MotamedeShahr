@@ -1,9 +1,6 @@
 #!/bin/bash
 set -e
 
-echo "Pulling latest code..."
-git pull
-
 echo "Building and restarting containers..."
 docker-compose down --remove-orphans
 sleep 10
