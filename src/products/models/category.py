@@ -14,9 +14,7 @@ class Category(models.Model):
         '— e.g. {"connectivity": "How the device connects (wireless/wired)"',
     )
 
-    icon = models.ImageField(
-        upload_to="categories/icons/", null=True, blank=True, help_text="Category icon"
-    )
+    icon = models.ImageField(upload_to='categories/icons/', null=True, blank=True, help_text='Category icon')
 
     def __str__(self):
         return self.name

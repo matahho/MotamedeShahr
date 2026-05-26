@@ -12,9 +12,7 @@ class Product(TimeStampedModel):
         unique=True,
     )
     title = models.CharField(max_length=500)
-    category = models.ForeignKey(
-        "products.Category", on_delete=models.PROTECT, related_name="products"
-    )
+    category = models.ForeignKey('products.Category', on_delete=models.PROTECT, related_name='products')
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     tags = models.JSONField(
@@ -39,9 +37,9 @@ class Product(TimeStampedModel):
 
     @property
     def primary_image(self):
-        images = getattr(self, "_prefetched_images", None)
+        images = getattr(self, '_prefetched_images', None)
         if images is None:
-            images = list(self.images.order_by("order"))
+            images = list(self.images.order_by('order'))
         if not images:
             return None
         return next((img for img in images if img.is_primary), images[0])
