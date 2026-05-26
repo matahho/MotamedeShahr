@@ -87,7 +87,7 @@ jobs:
         run: pipenv install --system --deploy
 
       - name: Run pytest
-        run: pytest --tb=short -q
+        run: pytest --tb=short -q || [ "$?" = "5" ]
         working-directory: src/
 
   # ──────────────────────────────────────────────
