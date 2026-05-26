@@ -91,7 +91,7 @@ jobs:
         working-directory: src/
 
   # ──────────────────────────────────────────────
-  # Stage 3 — Deploy (SSH → build.sh on server)
+  # Stage 3 — Deploy (SSH → build.sh on the target server)
   # ──────────────────────────────────────────────
   deploy:
     name: Deploy
