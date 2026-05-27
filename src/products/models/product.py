@@ -5,7 +5,7 @@ import uuid
 from model_utils.models import TimeStampedModel
 
 
-class ProductColorConvention(models.TextChoices):
+class ProductAttractiveness(models.TextChoices):
     RED = 'red'
     GREEN = 'green'
     YELLOW = 'yellow'
@@ -35,8 +35,8 @@ class Product(TimeStampedModel):
         help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}',
     )
     is_available = models.BooleanField(default=True)
-    color_convention = models.CharField(
-        choices=ProductColorConvention.choices,
+    attractiveness = models.CharField(
+        choices=ProductAttractiveness.choices,
         null=True,
         blank=True,
     )
