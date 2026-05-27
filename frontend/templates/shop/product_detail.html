@@ -22,6 +22,20 @@
             <div class="detail-info">
                 <p class="detail-category">{{ category.name }}</p>
                 <h1 class="detail-title">{{ product.title }}</h1>
+                {% if product.attractiveness %}
+                <div class="detail-attractiveness detail-attractiveness--{{ product.attractiveness }}">
+                    {% if product.attractiveness == 'green' %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Best Match
+                    {% elif product.attractiveness == 'yellow' %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Good Match
+                    {% elif product.attractiveness == 'red' %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    Not Recommended
+                    {% endif %}
+                </div>
+                {% endif %}
                 <p class="detail-price">${{ product.price }}</p>
 
                 <!-- Tags as action pills -->
@@ -105,15 +119,23 @@
 
     </div><!-- /.detail-main -->
 
-    <!-- ── Buy this instead ──────────────────────────────── -->
+    <!-- ── Similar Green Products In This Category ──────────────────────────────── -->
     {% if similar_products %}
     <section class="detail-similar">
-        <h2 class="similar-title">Buy this instead</h2>
+        <h2 class="similar-title">Similar Green Products In This Category</h2>
         <div class="similar-grid">
             {% for p in similar_products %}
             <a class="similar-card"
                href="{% url 'products:product-detail' product_uuid=p.uuid %}">
                 <div class="similar-card__image-wrap">
+                    {% if p.attractiveness %}
+                    <span class="attractiveness-badge attractiveness-badge--{{ p.attractiveness }}">
+                        {% if p.attractiveness == 'green' %}✓ Best Match
+                        {% elif p.attractiveness == 'yellow' %}Good Match
+                        {% elif p.attractiveness == 'red' %}Not Recommended
+                        {% endif %}
+                    </span>
+                    {% endif %}
                     {% with p.primary_image as img %}
                     {% if img %}
                     <img src="{{ img.image.url }}"

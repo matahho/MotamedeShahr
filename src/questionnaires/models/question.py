@@ -20,6 +20,17 @@ class Question(TimeStampedModel):
     )
     order = models.PositiveIntegerField(default=0)
     is_required = models.BooleanField(default=True)
+    link = models.URLField(
+        null=True,
+        blank=True,
+        help_text='Question link URL',
+    )
+    description = models.TextField(
+        null=True,
+        blank=True,
+        help_text='Question description',
+    )
+    image = models.ImageField(null=True, blank=True, upload_to='questions/options/images/')
 
     def __str__(self):
         return f'Q{self.order}: {self.text[:60]}'
@@ -35,6 +46,17 @@ class QuestionOption(models.Model):
         help_text='Product attribute key-value pairs to filter by when this option is selected.'
         ' E.g. {"connectivity": "wireless"}',
     )
+    link = models.URLField(
+        null=True,
+        blank=True,
+        help_text='Option link URL',
+    )
+    description = models.TextField(
+        null=True,
+        blank=True,
+        help_text='Option description',
+    )
+    image = models.ImageField(null=True, blank=True, upload_to='questions/options/images/')
 
     def __str__(self):
         return self.value

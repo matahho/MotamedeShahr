@@ -33,6 +33,7 @@ class ProductAdmin(admin.ModelAdmin):
         'images_count',
         'tag_list_display',
         'created',
+        'attractiveness',
     ]
     list_filter = ['category', 'is_available']
     list_editable = ['is_available']
@@ -44,7 +45,7 @@ class ProductAdmin(admin.ModelAdmin):
         (
             None,
             {
-                'fields': ['category', 'title', 'description', 'price', 'is_available'],
+                'fields': ['category', 'title', 'description', 'price', 'is_available', 'attractiveness'],
             },
         ),
         (

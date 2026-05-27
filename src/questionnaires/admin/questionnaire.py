@@ -16,7 +16,7 @@ from questionnaires.models import (
 class QuestionOptionInline(admin.TabularInline):
     model = QuestionOption
     extra = 3
-    fields = ['value', 'order', 'product_filter']
+    fields = ['value', 'order', 'product_filter', 'link', 'description', 'image']
     ordering = ['order']
 
 
@@ -106,6 +106,9 @@ class QuestionAdmin(admin.ModelAdmin):
                     'question_type',
                     'order',
                     'is_required',
+                    'link',
+                    'description',
+                    'image',
                 ]
             },
         ),

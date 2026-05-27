@@ -51,9 +51,23 @@
                     {{ forloop.counter }}. {{ question.text }}
                 </h2>
 
+                {% if question.description %}
+                <p class="question-desc">{{ question.description }}</p>
+                {% endif %}
+
+                {% if question.image %}
+                <img src="{{ question.image.url }}" alt="{{ question.text }}" class="question-image">
+                {% endif %}
+
+                {% if question.link %}
+                <a href="{{ question.link }}" class="question-link" target="_blank" rel="noopener noreferrer">
+                    Learn more ↗
+                </a>
+                {% endif %}
+
                 <div class="options-list">
                     {% for option in question.options.all %}
-                    <label class="option-card"
+                    <label class="option-card{% if option.image %} option-card--has-image{% endif %}"
                            data-option-id="{{ option.id }}">
                         {% if question.question_type == 'single_choice' %}
                         <input type="radio"
@@ -67,7 +81,19 @@
                                class="option-input">
                         {% endif %}
                         <span class="option-radio-dot"></span>
-                        <span class="option-value">{{ option.value }}</span>
+                        {% if option.image %}
+                        <img src="{{ option.image.url }}" alt="{{ option.value }}" class="option-image">
+                        {% endif %}
+                        <div class="option-content">
+                            <span class="option-value">{{ option.value }}</span>
+                            {% if option.description %}
+                            <span class="option-desc">{{ option.description }}</span>
+                            {% endif %}
+                        </div>
+                        {% if option.link %}
+                        <a href="{{ option.link }}" class="option-link" target="_blank" rel="noopener noreferrer"
+                           onclick="event.stopPropagation()">↗</a>
+                        {% endif %}
                     </label>
                     {% empty %}
                     <p class="no-options">No options available for this question.</p>
