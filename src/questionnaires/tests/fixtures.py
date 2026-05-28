@@ -1,6 +1,15 @@
+import datetime
+
 import pytest
 
-from questionnaires.models import Questionnaire, Question, QuestionType, QuestionOption
+from questionnaires.models import (
+    Questionnaire,
+    Question,
+    QuestionType,
+    QuestionOption,
+    QuestionnaireSession,
+    QuestionnaireSessionStatus,
+)
 
 
 @pytest.fixture
@@ -36,3 +45,14 @@ def question(question_without_options):
         order=1,
     )
     return question_without_options
+
+
+@pytest.fixture
+def in_progress_questionnaire_session(questionnaire, user) -> QuestionnaireSession:
+    return QuestionnaireSession.objects.create(
+        user=user,
+        questionnaire=questionnaire,
+        uuid='65e02b17-008e-4132-beef-75c2f42f7b45',
+        started_at=datetime.datetime(2026, 5, 1, 12, 0, 0),
+        status=QuestionnaireSessionStatus.IN_PROGRESS,
+    )
