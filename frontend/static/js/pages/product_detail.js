@@ -1,5 +1,64 @@
 /* product_detail.js */
 
+// ── Price History Chart ───────────────────────────────────────
+(function () {
+    document.addEventListener('DOMContentLoaded', () => {
+        const canvas = document.getElementById('priceChart');
+        const emptyMsg = document.getElementById('priceHistoryEmpty');
+        if (!canvas || typeof PRICE_DATA === 'undefined') return;
+
+        if (!PRICE_DATA.length) {
+            canvas.style.display = 'none';
+            if (emptyMsg) emptyMsg.style.display = 'block';
+            return;
+        }
+
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: PRICE_DATA.map(d => d.date),
+                datasets: [{
+                    label: 'Price ($)',
+                    data: PRICE_DATA.map(d => d.price),
+                    borderColor: '#1a3bc1',
+                    backgroundColor: 'rgba(26,59,193,0.08)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#1a3bc1',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: true,
+                }],
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `$${ctx.parsed.y.toFixed(2)}`,
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 }, color: '#9ca3af' },
+                    },
+                    y: {
+                        grid: { color: '#f3f4f6' },
+                        ticks: {
+                            font: { size: 11 },
+                            color: '#9ca3af',
+                            callback: v => `$${v}`,
+                        },
+                    },
+                },
+            },
+        });
+    });
+})();
+
 // ── Slideshow ─────────────────────────────────────────────────
 (function () {
     let currentIndex = 0;

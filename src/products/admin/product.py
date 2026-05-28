@@ -3,6 +3,8 @@ from django.db.models import Count
 from django.utils.html import format_html
 
 from products.models import Product, ProductImage
+from products.models.price_history import PriceHistory
+from products.models.review import Review
 
 
 class ProductImageInline(admin.TabularInline):
@@ -23,6 +25,29 @@ class ProductImageInline(admin.TabularInline):
     preview.short_description = 'Preview'
 
 
+class PriceHistoryInline(admin.TabularInline):
+    model = PriceHistory
+    extra = 0
+    readonly_fields = ['price', 'recorded_at']
+    fields = ['price', 'recorded_at']
+    ordering = ['recorded_at']
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+class ReviewInline(admin.StackedInline):
+    model = Review
+    extra = 0
+    readonly_fields = ['user', 'rating', 'description', 'created']
+    fields = ['user', 'rating', 'description', 'created']
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = [
@@ -39,13 +64,21 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ['is_available']
     search_fields = ['title', 'description', 'category__name']
     ordering = ['category', 'title']
-    inlines = [ProductImageInline]
+    inlines = [ProductImageInline, PriceHistoryInline, ReviewInline]
 
     fieldsets = [
         (
             None,
             {
-                'fields': ['category', 'title', 'description', 'price', 'is_available', 'attractiveness'],
+                'fields': [
+                    'category',
+                    'title',
+                    'description',
+                    'price',
+                    'is_available',
+                    'attractiveness',
+                    'technical_rate',
+                ],
             },
         ),
         (

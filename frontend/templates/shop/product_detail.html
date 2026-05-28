@@ -36,6 +36,22 @@
                     {% endif %}
                 </div>
                 {% endif %}
+
+                {% if product.technical_rate %}
+                <div class="detail-technical-rate">
+                    <span class="tech-rate-label">Technical Rating</span>
+                    <div class="tech-rate-stars">
+                        {% for i in "12345" %}
+                        <svg class="tech-star {% if forloop.counter <= product.technical_rate %}tech-star--filled{% endif %}"
+                             viewBox="0 0 24 24" width="18" height="18">
+                            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                        </svg>
+                        {% endfor %}
+                        <span class="tech-rate-value">{{ product.technical_rate }}/5</span>
+                    </div>
+                </div>
+                {% endif %}
+
                 <p class="detail-price">${{ product.price }}</p>
 
                 <!-- Tags as action pills -->
@@ -64,6 +80,15 @@
                     {% endfor %}
                 </ul>
                 {% endif %}
+            </div>
+
+            <!-- Price History chart -->
+            <div class="detail-price-history">
+                <h3 class="detail-section-label">Price History</h3>
+                <canvas id="priceChart" height="160"></canvas>
+                <p class="price-history-empty" id="priceHistoryEmpty" style="display:none">
+                    No price history recorded yet.
+                </p>
             </div>
 
             <!-- CTA buttons -->
@@ -175,9 +200,98 @@
     </section>
     {% endif %}
 
+    <!-- ── Reviews ───────────────────────────────────────────── -->
+    <section class="detail-reviews" id="reviews">
+        <div class="reviews-header">
+            <h2 class="reviews-title">Customer Reviews</h2>
+            {% if avg_rating %}
+            <div class="reviews-avg">
+                <span class="reviews-avg-score">{{ avg_rating }}</span>
+                <div class="reviews-avg-stars">
+                    {% for i in "12345" %}
+                    <svg class="rev-star {% if forloop.counter <= avg_rating %}rev-star--filled{% elif forloop.counter|add:"-1" < avg_rating %}rev-star--half{% endif %}"
+                         viewBox="0 0 24 24" width="20" height="20">
+                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                    </svg>
+                    {% endfor %}
+                </div>
+                <span class="reviews-count">{{ reviews|length }} review{{ reviews|length|pluralize }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Review form -->
+        {% if request.user.is_authenticated %}
+            {% if not user_review %}
+            <form class="review-form" method="post" action="{% url 'products:product-review' product_uuid=product.uuid %}">
+                {% csrf_token %}
+                <h3 class="review-form-title">Write a Review</h3>
+                <div class="star-picker">
+                    {% for i in "54321" %}
+                    <input type="radio" name="rating" id="star{{ forloop.counter0|add:'1' }}" value="{{ forloop.revcounter }}" class="star-input" required>
+                    <label for="star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
+                        <svg viewBox="0 0 24 24" width="32" height="32">
+                            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                        </svg>
+                    </label>
+                    {% endfor %}
+                </div>
+                <textarea name="description" class="review-textarea" placeholder="Share your thoughts about this product (optional)" rows="4"></textarea>
+                <button type="submit" class="review-submit">Submit Review</button>
+            </form>
+            {% else %}
+            <div class="review-already">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                You reviewed this product —
+                <strong>{{ user_review.rating }}★</strong>
+                {% if user_review.description %}"{{ user_review.description }}"{% endif %}
+            </div>
+            {% endif %}
+        {% else %}
+        <div class="review-login-prompt">
+            <a href="/accounts/login/?next={{ request.path }}#reviews">Log in</a> to leave a review.
+        </div>
+        {% endif %}
+
+        <!-- Review list -->
+        {% if reviews %}
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-card__avatar">{{ review.user.username|first|upper }}</div>
+                <div class="review-card__body">
+                    <div class="review-card__meta">
+                        <span class="review-card__author">{{ review.user.username }}</span>
+                        <div class="review-card__stars">
+                            {% for i in "12345" %}
+                            <svg class="rev-star {% if forloop.counter <= review.rating %}rev-star--filled{% endif %}"
+                                 viewBox="0 0 24 24" width="14" height="14">
+                                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                            </svg>
+                            {% endfor %}
+                        </div>
+                        <span class="review-card__date">{{ review.created|date:"M j, Y" }}</span>
+                    </div>
+                    {% if review.description %}
+                    <p class="review-card__text">{{ review.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="reviews-empty">No reviews yet. Be the first to share your experience!</p>
+        {% endif %}
+
+    </section>
+
 </div><!-- /.detail-page -->
 {% endblock %}
 
 {% block extra_js %}
+<script>
+    const PRICE_DATA = {{ price_history_json|safe }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="{% static 'js/pages/product_detail.js' %}"></script>
 {% endblock %}
