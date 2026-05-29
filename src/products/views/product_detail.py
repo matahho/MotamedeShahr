@@ -1,10 +1,8 @@
 import json
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.decorators import method_decorator
+from django.shortcuts import get_object_or_404, render
 from django.views import View
 
-from products.models import Product, ProductImage, Review
+from products.models import Product, ProductImage
 from products.models.product import ProductAttractiveness
 
 NUMBER_OF_SIMILAR_PRODUCTS = 3
@@ -75,21 +73,3 @@ class ProductDetailView(View):
             'price_history_json': self._get_price_history_json(product),
         }
         return render(request, 'shop/product_detail.html', context)
-
-
-class ProductReviewCreationView(View):
-
-    @method_decorator(login_required(login_url='/accounts/login/'))
-    def post(self, request, product_uuid):
-        product = get_object_or_404(Product, uuid=product_uuid)
-        rating = request.POST.get('rating')
-        description = request.POST.get('description', '').strip()
-
-        if rating and rating.isdigit() and 1 <= int(rating) <= 5:
-            Review.objects.update_or_create(
-                product=product,
-                user=request.user,
-                defaults={'rating': int(rating), 'description': description},
-            )
-
-        return redirect(f"{request.META.get('HTTP_REFERER', '/')}#reviews")

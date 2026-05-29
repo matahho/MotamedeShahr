@@ -660,21 +660,6 @@
 
 .review-submit:hover { background: #1530a0; }
 
-.review-already {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: #374151;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 12px;
-    padding: 14px 20px;
-    margin-bottom: 28px;
-    max-width: 640px;
-    color: #15803d;
-}
-
 .review-login-prompt {
     font-size: 14px;
     color: #6b7280;
@@ -704,6 +689,93 @@
     border-radius: 16px;
     border: 1px solid #e5e7eb;
     padding: 18px 20px;
+}
+
+.review-card--own {
+    border: 2px solid #1a3bc1;
+    background: #f5f7ff;
+}
+
+.review-card__you {
+    font-size: 10px;
+    font-weight: 700;
+    color: #1a3bc1;
+    background: #eef1fc;
+    border-radius: 20px;
+    padding: 2px 8px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
+.review-edit-btn {
+    margin-left: auto;
+    padding: 4px 14px;
+    border: 1.5px solid #1a3bc1;
+    border-radius: 20px;
+    background: transparent;
+    color: #1a3bc1;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    flex-shrink: 0;
+}
+
+.review-edit-btn:hover {
+    background: #1a3bc1;
+    color: #fff;
+}
+
+/* Inline edit form (hidden by default) */
+.review-edit-form {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #d1d9fa;
+}
+
+.review-edit-form.is-open { display: block; }
+
+.review-edit-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.review-cancel-btn {
+    padding: 10px 20px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 50px;
+    background: transparent;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+}
+
+.review-cancel-btn:hover {
+    border-color: #9ca3af;
+    color: #374151;
+}
+
+.review-delete-btn {
+    margin-left: auto;
+    padding: 10px 20px;
+    border: 1.5px solid #fca5a5;
+    border-radius: 50px;
+    background: transparent;
+    color: #ef4444;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+
+.review-delete-btn:hover {
+    background: #fef2f2;
+    border-color: #ef4444;
 }
 
 .review-card__avatar {

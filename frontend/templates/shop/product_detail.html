@@ -220,34 +220,25 @@
             {% endif %}
         </div>
 
-        <!-- Review form -->
-        {% if request.user.is_authenticated %}
-            {% if not user_review %}
-            <form class="review-form" method="post" action="{% url 'products:product-review' product_uuid=product.uuid %}">
-                {% csrf_token %}
-                <h3 class="review-form-title">Write a Review</h3>
-                <div class="star-picker">
-                    {% for i in "54321" %}
-                    <input type="radio" name="rating" id="star{{ forloop.counter0|add:'1' }}" value="{{ forloop.revcounter }}" class="star-input" required>
-                    <label for="star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
-                        <svg viewBox="0 0 24 24" width="32" height="32">
-                            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-                        </svg>
-                    </label>
-                    {% endfor %}
-                </div>
-                <textarea name="description" class="review-textarea" placeholder="Share your thoughts about this product (optional)" rows="4"></textarea>
-                <button type="submit" class="review-submit">Submit Review</button>
-            </form>
-            {% else %}
-            <div class="review-already">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                You reviewed this product —
-                <strong>{{ user_review.rating }}★</strong>
-                {% if user_review.description %}"{{ user_review.description }}"{% endif %}
+        <!-- Review form (only when user hasn't reviewed yet) -->
+        {% if request.user.is_authenticated and not user_review %}
+        <form class="review-form" method="post" action="{% url 'products:product-review' product_uuid=product.uuid %}">
+            {% csrf_token %}
+            <h3 class="review-form-title">Write a Review</h3>
+            <div class="star-picker">
+                {% for i in "54321" %}
+                <input type="radio" name="rating" id="star{{ forloop.counter0|add:'1' }}" value="{{ forloop.revcounter }}" class="star-input" required>
+                <label for="star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
+                    <svg viewBox="0 0 24 24" width="32" height="32">
+                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                    </svg>
+                </label>
+                {% endfor %}
             </div>
-            {% endif %}
-        {% else %}
+            <textarea name="description" class="review-textarea" placeholder="Share your thoughts about this product (optional)" rows="4"></textarea>
+            <button type="submit" class="review-submit">Submit Review</button>
+        </form>
+        {% elif not request.user.is_authenticated %}
         <div class="review-login-prompt">
             <a href="/accounts/login/?next={{ request.path }}#reviews">Log in</a> to leave a review.
         </div>
@@ -256,7 +247,65 @@
         <!-- Review list -->
         {% if reviews %}
         <div class="reviews-list">
+
+            <!-- User's own review always first -->
+            {% if user_review %}
+            <div class="review-card review-card--own">
+                <div class="review-card__avatar">{{ user_review.user.username|first|upper }}</div>
+                <div class="review-card__body">
+                    <div class="review-card__meta">
+                        <span class="review-card__author">{{ user_review.user.username }} <span class="review-card__you">You</span></span>
+                        <div class="review-card__stars">
+                            {% for i in "12345" %}
+                            <svg class="rev-star {% if forloop.counter <= user_review.rating %}rev-star--filled{% endif %}"
+                                 viewBox="0 0 24 24" width="14" height="14">
+                                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                            </svg>
+                            {% endfor %}
+                        </div>
+                        <span class="review-card__date">{{ user_review.created|date:"M j, Y" }}</span>
+                        <button type="button" class="review-edit-btn" data-target="edit-form-own">Edit</button>
+                    </div>
+                    {% if user_review.description %}
+                    <p class="review-card__text">{{ user_review.description }}</p>
+                    {% endif %}
+
+                    <!-- Inline edit form (submits via fetch PATCH) -->
+                    <form class="review-edit-form" id="edit-form-own"
+                          data-review-url="{% url 'products:product-review' product_uuid=product.uuid %}">
+                        <div class="star-picker">
+                            {% for i in "54321" %}
+                            <input type="radio" name="rating"
+                                   id="edit-star{{ forloop.counter0|add:'1' }}"
+                                   value="{{ forloop.revcounter }}"
+                                   class="star-input"
+                                   {% if user_review.rating == forloop.revcounter %}checked{% endif %}
+                                   required>
+                            <label for="edit-star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
+                                <svg viewBox="0 0 24 24" width="28" height="28">
+                                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                                </svg>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <textarea name="description" class="review-textarea" rows="3"
+                                  placeholder="Update your thoughts...">{{ user_review.description }}</textarea>
+                        <div class="review-edit-actions">
+                            <button type="submit" class="review-submit">Save Changes</button>
+                            <button type="button" class="review-cancel-btn" data-target="edit-form-own">Cancel</button>
+                            <button type="button" class="review-delete-btn"
+                                    data-review-url="{% url 'products:product-review' product_uuid=product.uuid %}">
+                                Delete Review
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Other reviews -->
             {% for review in reviews %}
+            {% if review != user_review %}
             <div class="review-card">
                 <div class="review-card__avatar">{{ review.user.username|first|upper }}</div>
                 <div class="review-card__body">
@@ -277,7 +326,9 @@
                     {% endif %}
                 </div>
             </div>
+            {% endif %}
             {% endfor %}
+
         </div>
         {% else %}
         <p class="reviews-empty">No reviews yet. Be the first to share your experience!</p>

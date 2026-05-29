@@ -1,5 +1,81 @@
 /* product_detail.js */
 
+// ── CSRF helper ───────────────────────────────────────────────
+function getCsrfToken() {
+    return document.cookie.split(';')
+        .map(c => c.trim())
+        .find(c => c.startsWith('csrftoken='))
+        ?.split('=')[1] ?? '';
+}
+
+// ── Review edit / delete ──────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.review-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const form = document.getElementById(btn.dataset.target);
+            if (!form) return;
+            const opening = !form.classList.contains('is-open');
+            form.classList.toggle('is-open', opening);
+            btn.textContent = opening ? 'Cancel' : 'Edit';
+        });
+    });
+
+    document.querySelectorAll('.review-cancel-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const form = document.getElementById(btn.dataset.target);
+            if (!form) return;
+            form.classList.remove('is-open');
+            const editBtn = form.closest('.review-card').querySelector('.review-edit-btn');
+            if (editBtn) editBtn.textContent = 'Edit';
+        });
+    });
+
+    // PATCH — save edited review
+    document.querySelectorAll('.review-edit-form').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = form.dataset.reviewUrl;
+            const ratingInput = form.querySelector('input[name="rating"]:checked');
+            if (!ratingInput) return;
+
+            const res = await fetch(url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify({
+                    rating: parseInt(ratingInput.value, 10),
+                    description: form.querySelector('textarea[name="description"]').value,
+                }),
+            });
+
+            if (res.ok) {
+                window.location.href = window.location.pathname + '#reviews';
+                window.location.reload();
+            }
+        });
+    });
+
+    // DELETE — remove review
+    document.querySelectorAll('.review-delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Delete your review?')) return;
+            const url = btn.dataset.reviewUrl;
+
+            const res = await fetch(url, {
+                method: 'DELETE',
+                headers: { 'X-CSRFToken': getCsrfToken() },
+            });
+
+            if (res.ok) {
+                window.location.href = window.location.pathname + '#reviews';
+                window.location.reload();
+            }
+        });
+    });
+});
+
 // ── Price History Chart ───────────────────────────────────────
 (function () {
     document.addEventListener('DOMContentLoaded', () => {

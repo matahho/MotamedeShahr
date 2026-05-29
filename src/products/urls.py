@@ -1,7 +1,8 @@
 from .views import CategorySelectionView
 from django.urls import path
 
-from .views.product_detail import ProductDetailView, ProductReviewCreationView
+from .views.product_detail import ProductDetailView
+from .views.product_review import ProductReviewView
 from .views.session_results import SessionResultsView
 
 app_name = 'products'
@@ -20,7 +21,7 @@ urlpatterns = [
     ),
     path(
         'product/<uuid:product_uuid>/review/',
-        ProductReviewCreationView.as_view(),
+        ProductReviewView.as_view(),
         name='product-review',
     ),
 ]
