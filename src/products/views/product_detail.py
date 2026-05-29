@@ -41,16 +41,23 @@ class ProductDetailView(View):
             ]
         )
 
+    def _get_reviews(self, product):
+        return product.reviews.select_related('user').order_by('-created')
+
+    def _calculate_average_rating_of_reviews(self, reviews):
+        avg_rating = None
+        if reviews:
+            avg_rating = round(sum(r.rating for r in reviews) / len(reviews), 1)
+        return avg_rating
+
     def get(self, request, product_uuid):
         product = get_object_or_404(Product, uuid=product_uuid, is_available=True)
 
         images = list(product.images.order_by('order'))
         primary_image = next((img for img in images if img.is_primary), images[0] if images else None)
 
-        reviews = product.reviews.select_related('user').order_by('-created')
-        avg_rating = None
-        if reviews:
-            avg_rating = round(sum(r.rating for r in reviews) / len(reviews), 1)
+        reviews = self._get_reviews(product)
+        avg_rating = self._calculate_average_rating_of_reviews(reviews)
 
         user_review = None
         if request.user.is_authenticated:
@@ -70,11 +77,11 @@ class ProductDetailView(View):
         return render(request, 'shop/product_detail.html', context)
 
 
-class ProductReviewView(View):
+class ProductReviewCreationView(View):
 
     @method_decorator(login_required(login_url='/accounts/login/'))
     def post(self, request, product_uuid):
-        product = get_object_or_404(Product, uuid=product_uuid, is_available=True)
+        product = get_object_or_404(Product, uuid=product_uuid)
         rating = request.POST.get('rating')
         description = request.POST.get('description', '').strip()
 
