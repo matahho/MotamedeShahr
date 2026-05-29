@@ -35,25 +35,32 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;Python tests.Python tests for urls.test_view.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.OpenDjangoStructureViewOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/mahdi/Documents/MotamedeShahr&quot;,
-    &quot;list.type.of.created.stylesheet&quot;: &quot;CSS&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "Python tests.Python tests for test_category_view.TestCategoryView.executor": "Run",
+    "Python tests.Python tests for test_category_view.TestCategoryView.test_categoryExists_getCategories_allCategoriesListed.executor": "Run",
+    "Python tests.Python tests for test_category_view.TestCategoryView.test_categoryWithQuestionnaireExists_categoryQuestionnaireCalled_newQuestionnaireSessionCreated.executor": "Run",
+    "Python tests.Python tests for test_category_view.TestCategoryView.test_categoryWithoutAnyQuestionnaire_categoryQuestionnaireCalled_notFoundReturned.executor": "Run",
+    "Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireForCategoryExists_tryToAnswerThem_sessionWithAnswersSavedCorrectly.executor": "Run",
+    "Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireSessionDoesNotExists_tryToAnswerIt_404Retured.executor": "Run",
+    "Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireWithQuestion_tryToGetThem_allListedCorrectly.executor": "Run",
+    "Python tests.Python tests for urls.test_view.executor": "Run",
+    "RunOnceActivity.OpenDjangoStructureViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "feat/test-for-existing-logics",
+    "last_opened_file_path": "/Users/mahdi/Documents/MotamedeShahr",
+    "list.type.of.created.stylesheet": "CSS",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$" />
@@ -66,7 +73,7 @@
       <recent name="$PROJECT_DIR$/src" />
     </key>
   </component>
-  <component name="RunManager" selected="Python tests.Python tests for urls.test_view">
+  <component name="RunManager" selected="Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireWithQuestion_tryToGetThem_allListedCorrectly">
     <configuration name="MotamedeShahr" type="Python.DjangoServer" factoryName="Django server">
       <module name="MotamedeShahr" />
       <option name="ENV_FILES" value="" />
@@ -115,19 +122,112 @@
       <option name="customRunCommand" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="Python tests for urls.test_view" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+    <configuration default="true" type="Python.DjangoServer" factoryName="Django server">
+      <module name="MotamedeShahr" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="Pipenv (MotamedeShahr)" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="launchJavascriptDebuger" value="false" />
+      <option name="port" value="8000" />
+      <option name="host" value="" />
+      <option name="additionalOptions" value="" />
+      <option name="browserUrl" value="" />
+      <option name="runTestServer" value="false" />
+      <option name="runNoReload" value="false" />
+      <option name="useCustomRunCommand" value="false" />
+      <option name="customRunCommand" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Python tests for test_category_view.TestCategoryView" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
       <module name="MotamedeShahr" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/core" />
+      <option name="SDK_NAME" value="Pipenv (MotamedeShahr)" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/products/tests" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;urls.test_view&quot;" />
+      <option name="_new_target" value="&quot;test_category_view.TestCategoryView&quot;" />
+      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Python tests for test_category_view.TestCategoryView.test_categoryWithQuestionnaireExists_categoryQuestionnaireCalled_newQuestionnaireSessionCreated" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+      <module name="MotamedeShahr" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="Pipenv (MotamedeShahr)" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/products/tests" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="_new_additionalArguments" value="&quot;&quot;" />
+      <option name="_new_target" value="&quot;test_category_view.TestCategoryView.test_categoryWithQuestionnaireExists_categoryQuestionnaireCalled_newQuestionnaireSessionCreated&quot;" />
+      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Python tests for test_category_view.TestCategoryView.test_categoryWithoutAnyQuestionnaire_categoryQuestionnaireCalled_notFoundReturned" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+      <module name="MotamedeShahr" />
+      <option name="ENV_FILES" value="$PROJECT_DIR$/.env" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/products/tests" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="_new_additionalArguments" value="&quot;&quot;" />
+      <option name="_new_target" value="&quot;test_category_view.TestCategoryView.test_categoryWithoutAnyQuestionnaire_categoryQuestionnaireCalled_notFoundReturned&quot;" />
+      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireSessionDoesNotExists_tryToAnswerIt_404Retured" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+      <module name="MotamedeShahr" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="Pipenv (MotamedeShahr)" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/questionnaires/tests" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="_new_additionalArguments" value="&quot;&quot;" />
+      <option name="_new_target" value="&quot;test_questionnaire_view.TestQuestionnaireView.test_questionnaireSessionDoesNotExists_tryToAnswerIt_404Retured&quot;" />
+      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireWithQuestion_tryToGetThem_allListedCorrectly" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+      <module name="MotamedeShahr" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="Pipenv (MotamedeShahr)" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/questionnaires/tests" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="_new_additionalArguments" value="&quot;&quot;" />
+      <option name="_new_target" value="&quot;test_questionnaire_view.TestQuestionnaireView.test_questionnaireWithQuestion_tryToGetThem_allListedCorrectly&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
@@ -147,9 +247,57 @@
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
       <method v="2" />
     </configuration>
+    <configuration default="true" type="tests" factoryName="Autodetect">
+      <module name="MotamedeShahr" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="Pipenv (MotamedeShahr)" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="_new_additionalArguments" value="&quot;&quot;" />
+      <option name="_new_target" value="&quot;&quot;" />
+      <option name="_new_targetType" value="&quot;PATH&quot;" />
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="tests" factoryName="py.test">
+      <module name="MotamedeShahr" />
+      <option name="ENV_FILES" value="$PROJECT_DIR$/.env" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="Pipenv (MotamedeShahr)" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="_new_keywords" value="&quot;&quot;" />
+      <option name="_new_parameters" value="&quot;&quot;" />
+      <option name="_new_additionalArguments" value="&quot;--settings\u003dcore.settings.test -s&quot;" />
+      <option name="_new_target" value="&quot;&quot;" />
+      <option name="_new_targetType" value="&quot;PATH&quot;" />
+      <method v="2" />
+    </configuration>
+    <list>
+      <item itemvalue="Django Server.MotamedeShahr" />
+      <item itemvalue="Python tests.Python tests for test_category_view.TestCategoryView" />
+      <item itemvalue="Python tests.Python tests for test_category_view.TestCategoryView.test_categoryWithQuestionnaireExists_categoryQuestionnaireCalled_newQuestionnaireSessionCreated" />
+      <item itemvalue="Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireSessionDoesNotExists_tryToAnswerIt_404Retured" />
+      <item itemvalue="Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireWithQuestion_tryToGetThem_allListedCorrectly" />
+      <item itemvalue="Python tests.Python tests for test_category_view.TestCategoryView.test_categoryWithoutAnyQuestionnaire_categoryQuestionnaireCalled_notFoundReturned" />
+    </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Python tests.Python tests for urls.test_view" />
+        <item itemvalue="Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireWithQuestion_tryToGetThem_allListedCorrectly" />
+        <item itemvalue="Python tests.Python tests for test_questionnaire_view.TestQuestionnaireView.test_questionnaireSessionDoesNotExists_tryToAnswerIt_404Retured" />
+        <item itemvalue="Python tests.Python tests for test_category_view.TestCategoryView" />
+        <item itemvalue="Python tests.Python tests for test_category_view.TestCategoryView.test_categoryWithQuestionnaireExists_categoryQuestionnaireCalled_newQuestionnaireSessionCreated" />
+        <item itemvalue="Python tests.Python tests for test_category_view.TestCategoryView.test_categoryWithoutAnyQuestionnaire_categoryQuestionnaireCalled_notFoundReturned" />
       </list>
     </recent_temporary>
   </component>
@@ -183,7 +331,28 @@
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/products/tests/test_category_view.py</url>
+          <line>16</line>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/questionnaires/views/product_questionnaire.py</url>
+          <line>21</line>
+          <option name="timeStamp" value="5" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/questionnaires/views/product_questionnaire.py</url>
+          <line>26</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/MotamedeShahr$.coverage" NAME=" Coverage Results" MODIFIED="1778179282325" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/core" />
+    <SUITE FILE_PATH="coverage/MotamedeShahr$.coverage" NAME=" Coverage Results" MODIFIED="1780011084400" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/questionnaires/tests" />
   </component>
 </project>
