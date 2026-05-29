@@ -19,7 +19,7 @@
       <excludeFolder url="file://$MODULE_DIR$/frontend" />
       <excludeFolder url="file://$MODULE_DIR$/media" />
     </content>
-    <orderEntry type="jdk" jdkName="Pipenv (cartera-core) (2)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Pipenv (MotamedeShahr)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="TemplatesService">
