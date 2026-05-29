@@ -56,3 +56,10 @@ def in_progress_questionnaire_session(questionnaire, user) -> QuestionnaireSessi
         started_at=datetime.datetime(2026, 5, 1, 12, 0, 0),
         status=QuestionnaireSessionStatus.IN_PROGRESS,
     )
+
+
+@pytest.fixture
+def completed_questionnaire_session(in_progress_questionnaire_session) -> QuestionnaireSession:
+    in_progress_questionnaire_session.status = QuestionnaireSessionStatus.COMPLETED
+    in_progress_questionnaire_session.save()
+    return in_progress_questionnaire_session
