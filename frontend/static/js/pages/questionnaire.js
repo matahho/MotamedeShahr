@@ -102,9 +102,8 @@ function initAutoAdvance() {
                         currentIndex++;
                         renderQuestion(currentIndex);
                     } else if (idx === currentIndex && idx === total - 1) {
-                        // Last question: highlight submit button
-                        nextBtn.classList.add('btn-next--pulse');
-                        setTimeout(() => nextBtn.classList.remove('btn-next--pulse'), 600);
+                        // Last question is single_choice: auto-submit
+                        submitAnswers();
                     }
                 }, 350);
             });

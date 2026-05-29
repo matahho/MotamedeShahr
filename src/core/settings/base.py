@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 from os import environ
 from pathlib import Path
 
+from kombu import Queue
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent.parent / 'frontend'
@@ -49,6 +51,7 @@ THIRD_PARTY_APPS = [
     'django_extensions',
     'rest_framework',
     'drf_spectacular',
+    'django_celery_beat',
 ]
 
 APPS = [
@@ -165,3 +168,21 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {'USER_ID_FIELD': 'uuid'}
+
+# ── Celery ──────────────────────────────────────────────────────
+
+CELERY_BROKER_URL = environ.get('CELERY_BROKER_URL', 'redis://redis:6379/0')
+CELERY_RESULT_BACKEND = environ.get('CELERY_RESULT_BACKEND', 'redis://redis:6379/0')
+CELERY_ACCEPT_CONTENT = ['application/json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_SOFT_TIME_LIMIT = 5 * 60
+DEFAULT_ROUTING_KEY = 'default'
+PRODUCTS_ROUTING_KEY = 'products'
+
+
+CELERY_TASK_QUEUES = (
+    Queue(name=DEFAULT_ROUTING_KEY, routing_key=DEFAULT_ROUTING_KEY),
+    Queue(name=PRODUCTS_ROUTING_KEY, routing_key=PRODUCTS_ROUTING_KEY),
+)

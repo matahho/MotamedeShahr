@@ -18,7 +18,7 @@
 
         <div class="sidebar-answers">
             {% for answer in answers %}
-            <details class="sidebar-answer">
+            <details class="sidebar-answer" open>
                 <summary class="sidebar-q-row">
                     <span class="sidebar-q-num">{{ forloop.counter }}</span>
                     <span class="sidebar-q-text">{{ answer.question.text }}</span>
@@ -88,6 +88,14 @@
                href="{% url 'products:product-detail' product_uuid=product.uuid %}">
 
                 <div class="product-card__image-wrap">
+                    {% if product.attractiveness %}
+                    <span class="attractiveness-badge attractiveness-badge--{{ product.attractiveness }}">
+                        {% if product.attractiveness == 'green' %}✓ Best Match
+                        {% elif product.attractiveness == 'yellow' %}Good Match
+                        {% elif product.attractiveness == 'red' %}Not Recommended
+                        {% endif %}
+                    </span>
+                    {% endif %}
                     {% with product.primary_image as img %}
                     {% if img %}
                     <img src="{{ img.image.url }}"
@@ -136,49 +144,6 @@
             </a>
             {% endfor %}
         </div>
-
-        <!-- Pagination -->
-        {% if paginator.num_pages > 1 %}
-        <nav class="pagination">
-            {% if page_obj.has_previous %}
-            <a class="page-btn"
-               href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
-                ← Prev
-            </a>
-            {% else %}
-            <span class="page-btn page-btn--disabled">← Prev</span>
-            {% endif %}
-
-            <div class="page-numbers">
-                {% for num in paginator.page_range %}
-                {% if num == page_obj.number %}
-                    <span class="page-num page-num--active">{{ num }}</span>
-                {% elif num == 1 or num == paginator.num_pages %}
-                    <a class="page-num"
-                       href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}">
-                        {{ num }}
-                    </a>
-                {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
-                    <a class="page-num"
-                       href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}">
-                        {{ num }}
-                    </a>
-                {% elif num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
-                    <span class="page-ellipsis">…</span>
-                {% endif %}
-                {% endfor %}
-            </div>
-
-            {% if page_obj.has_next %}
-            <a class="page-btn"
-               href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
-                Next →
-            </a>
-            {% else %}
-            <span class="page-btn page-btn--disabled">Next →</span>
-            {% endif %}
-        </nav>
-        {% endif %}
 
         {% else %}
         <div class="no-results">

@@ -2,9 +2,10 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 from django.views import View
 
-from core.paginations import StandardPaginator
 from products.models import Product, ProductImage
 from questionnaires.models import QuestionnaireSession, QuestionnaireSessionStatus
+
+NUMBER_OF_RESULTS = 3
 
 
 class SessionResultsView(View):
@@ -27,34 +28,29 @@ class SessionResultsView(View):
                 if option.product_filter:
                     combined_filter.update(option.product_filter)
 
-        # Base queryset
         search_query = request.GET.get('q', '').strip()
         products_qs = Product.objects.filter(category=category, is_available=True)
         if combined_filter:
             products_qs = products_qs.filter(attributes__contains=combined_filter)
         if search_query:
             products_qs = products_qs.filter(Q(title__icontains=search_query) | Q(description__icontains=search_query))
-        products_qs = products_qs.order_by('title')
+        products_qs = products_qs.order_by('attractiveness')[:NUMBER_OF_RESULTS]
 
-        # Paginate
-        paginator = StandardPaginator(products_qs)
-        page_obj = paginator.get_page(request.GET.get('page', 1))
+        products = list(products_qs)
 
-        # Prefetch primary images for this page only — avoids N+1
-        page_ids = [p.pk for p in page_obj]
+        # Prefetch primary images — avoids N+1
+        product_ids = [p.pk for p in products]
         images_map: dict[int, list] = {}
-        for img in ProductImage.objects.filter(product_id__in=page_ids).order_by('order'):
+        for img in ProductImage.objects.filter(product_id__in=product_ids).order_by('order'):
             images_map.setdefault(img.product_id, []).append(img)
-        for product in page_obj:
+        for product in products:
             product._prefetched_images = images_map.get(product.pk, [])
 
         context = {
             'session': session,
             'category': category,
-            'products': page_obj,
-            'page_obj': page_obj,
-            'paginator': paginator,
-            'total_count': paginator.count,
+            'products': products,
+            'total_count': len(products),
             'answers': answers,
             'has_filters': bool(combined_filter),
             'search_query': search_query,

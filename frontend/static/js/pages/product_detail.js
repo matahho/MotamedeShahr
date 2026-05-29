@@ -1,5 +1,140 @@
 /* product_detail.js */
 
+// ── CSRF helper ───────────────────────────────────────────────
+function getCsrfToken() {
+    return document.cookie.split(';')
+        .map(c => c.trim())
+        .find(c => c.startsWith('csrftoken='))
+        ?.split('=')[1] ?? '';
+}
+
+// ── Review edit / delete ──────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.review-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const form = document.getElementById(btn.dataset.target);
+            if (!form) return;
+            const opening = !form.classList.contains('is-open');
+            form.classList.toggle('is-open', opening);
+            btn.textContent = opening ? 'Cancel' : 'Edit';
+        });
+    });
+
+    document.querySelectorAll('.review-cancel-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const form = document.getElementById(btn.dataset.target);
+            if (!form) return;
+            form.classList.remove('is-open');
+            const editBtn = form.closest('.review-card').querySelector('.review-edit-btn');
+            if (editBtn) editBtn.textContent = 'Edit';
+        });
+    });
+
+    // PATCH — save edited review
+    document.querySelectorAll('.review-edit-form').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = form.dataset.reviewUrl;
+            const ratingInput = form.querySelector('input[name="rating"]:checked');
+            if (!ratingInput) return;
+
+            const res = await fetch(url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify({
+                    rating: parseInt(ratingInput.value, 10),
+                    description: form.querySelector('textarea[name="description"]').value,
+                }),
+            });
+
+            if (res.ok) {
+                window.location.href = window.location.pathname + '#reviews';
+                window.location.reload();
+            }
+        });
+    });
+
+    // DELETE — remove review
+    document.querySelectorAll('.review-delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Delete your review?')) return;
+            const url = btn.dataset.reviewUrl;
+
+            const res = await fetch(url, {
+                method: 'DELETE',
+                headers: { 'X-CSRFToken': getCsrfToken() },
+            });
+
+            if (res.ok) {
+                window.location.href = window.location.pathname + '#reviews';
+                window.location.reload();
+            }
+        });
+    });
+});
+
+// ── Price History Chart ───────────────────────────────────────
+(function () {
+    document.addEventListener('DOMContentLoaded', () => {
+        const canvas = document.getElementById('priceChart');
+        const emptyMsg = document.getElementById('priceHistoryEmpty');
+        if (!canvas || typeof PRICE_DATA === 'undefined') return;
+
+        if (!PRICE_DATA.length) {
+            canvas.style.display = 'none';
+            if (emptyMsg) emptyMsg.style.display = 'block';
+            return;
+        }
+
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: PRICE_DATA.map(d => d.date),
+                datasets: [{
+                    label: 'Price ($)',
+                    data: PRICE_DATA.map(d => d.price),
+                    borderColor: '#1a3bc1',
+                    backgroundColor: 'rgba(26,59,193,0.08)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#1a3bc1',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.35,
+                    fill: true,
+                }],
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `$${ctx.parsed.y.toFixed(2)}`,
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 }, color: '#9ca3af' },
+                    },
+                    y: {
+                        grid: { color: '#f3f4f6' },
+                        ticks: {
+                            font: { size: 11 },
+                            color: '#9ca3af',
+                            callback: v => `$${v}`,
+                        },
+                    },
+                },
+            },
+        });
+    });
+})();
+
 // ── Slideshow ─────────────────────────────────────────────────
 (function () {
     let currentIndex = 0;

@@ -166,4 +166,3 @@ class TestSessionResultsView:
         assert response.context['has_filters'] is False
         assert 'products' in response.context
         assert 'total_count' in response.context
-        assert 'paginator' in response.context
