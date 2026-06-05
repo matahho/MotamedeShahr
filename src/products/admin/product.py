@@ -33,7 +33,6 @@ class ProductAdmin(admin.ModelAdmin):
         'images_count',
         'tag_list_display',
         'created',
-        'attractiveness',
         'technical_rate',
     ]
     list_filter = ['category', 'is_available']
@@ -52,7 +51,6 @@ class ProductAdmin(admin.ModelAdmin):
                     'description',
                     'price',
                     'is_available',
-                    'attractiveness',
                     'technical_rate',
                 ],
             },

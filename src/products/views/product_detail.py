@@ -1,9 +1,11 @@
 import json
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, render
 from django.views import View
 
-from products.models import Product, ProductImage
-from products.models.product import ProductAttractiveness
+from products.models import Product, ProductImage, Review
+from products.models.review import ReviewStatus
+from products.models.review_reaction import ReactionType
 
 NUMBER_OF_SIMILAR_PRODUCTS = 3
 
@@ -12,9 +14,7 @@ class ProductDetailView(View):
 
     def _get_similar_products(self, product):
         similar_qs = (
-            Product.objects.filter(
-                category=product.category, is_available=True, attractiveness=ProductAttractiveness.GREEN
-            )
+            Product.objects.filter(category=product.category, is_available=True)
             .exclude(pk=product.pk)
             .order_by('?')[:NUMBER_OF_SIMILAR_PRODUCTS]
         )
@@ -40,7 +40,13 @@ class ProductDetailView(View):
         )
 
     def _get_reviews(self, product):
-        return product.reviews.select_related('user').order_by('-created')
+        return (
+            product.reviews.filter(status=ReviewStatus.APPROVED)
+            .select_related('user')
+            .prefetch_related('reactions')
+            .annotate(total_reactions=Count('reactions'))
+            .order_by('-total_reactions', '-created')
+        )
 
     def _calculate_average_rating_of_reviews(self, reviews):
         avg_rating = None
@@ -58,8 +64,30 @@ class ProductDetailView(View):
         avg_rating = self._calculate_average_rating_of_reviews(reviews)
 
         user_review = None
+        user_any_review = None
+        user_reactions = {}
         if request.user.is_authenticated:
             user_review = reviews.filter(user=request.user).first()
+            # Also fetch the user's review regardless of status (to show pending notice)
+            user_any_review = Review.objects.filter(product=product, user=request.user).first()
+            # Map review_id → reaction_type for this user
+            from products.models import ReviewReaction
+
+            user_reactions = {
+                r.review_id: r.reaction_type
+                for r in ReviewReaction.objects.filter(
+                    user=request.user,
+                    review__in=reviews,
+                )
+            }
+
+        # Annotate each review with like/dislike counts and user's own reaction
+        reviews_list = list(reviews)
+        for review in reviews_list:
+            all_reactions = review.reactions.all()
+            review.likes_count = sum(1 for r in all_reactions if r.reaction_type == ReactionType.LIKE)
+            review.dislikes_count = sum(1 for r in all_reactions if r.reaction_type == ReactionType.DISLIKE)
+            review.user_reaction = user_reactions.get(review.pk)
 
         context = {
             'product': product,
@@ -67,9 +95,10 @@ class ProductDetailView(View):
             'primary_image': primary_image,
             'similar_products': self._get_similar_products(product),
             'category': product.category,
-            'reviews': reviews,
+            'reviews': reviews_list,
             'avg_rating': avg_rating,
             'user_review': user_review,
+            'user_any_review': user_any_review,
             'price_history_json': self._get_price_history_json(product),
         }
         return render(request, 'shop/product_detail.html', context)

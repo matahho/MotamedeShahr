@@ -22,12 +22,81 @@
     </div>
 </section>
 
-<!-- Search History Section -->
-<section class="search-history-section">
+<!-- Product Suggestions Section -->
+<section class="suggestions-section">
     <div class="container">
-        <h3>Search History</h3>
-        <div class="search-history-list" id="searchHistoryList">
-            <!-- History items will be added by JS -->
+        <div class="suggestions-groups-wrap">
+
+            {% if green_suggestions %}
+            <div class="suggestions-group">
+                <div class="suggestions-title suggestions-title--green">
+                    <span class="suggestions-title__icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <span>
+                        <strong>Buy Today</strong>
+                        <em>Editor-picked deals right now</em>
+                    </span>
+                </div>
+                <div class="suggestions-track">
+                    {% for s in green_suggestions %}
+                    <a class="suggestion-card suggestion-card--green"
+                       href="{% url 'products:product-detail' product_uuid=s.product.uuid %}">
+                        <span class="suggestion-card__badge">✓ Buy</span>
+                        <div class="suggestion-card__img-wrap">
+                            {% with s.product.primary_image as img %}
+                            {% if img %}
+                            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:s.product.title }}" loading="lazy">
+                            {% else %}
+                            <div class="suggestion-card__placeholder">📦</div>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                        <div class="suggestion-card__body">
+                            <p class="suggestion-card__title">{{ s.product.title|truncatewords:6 }}</p>
+                            <p class="suggestion-card__price">${{ s.product.price }}</p>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if red_suggestions %}
+            <div class="suggestions-group">
+                <div class="suggestions-title suggestions-title--red">
+                    <span class="suggestions-title__icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </span>
+                    <span>
+                        <strong>Avoid Right Now</strong>
+                        <em>Products with known issues today</em>
+                    </span>
+                </div>
+                <div class="suggestions-track">
+                    {% for s in red_suggestions %}
+                    <a class="suggestion-card suggestion-card--red"
+                       href="{% url 'products:product-detail' product_uuid=s.product.uuid %}">
+                        <span class="suggestion-card__badge">✗ Avoid</span>
+                        <div class="suggestion-card__img-wrap">
+                            {% with s.product.primary_image as img %}
+                            {% if img %}
+                            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:s.product.title }}" loading="lazy">
+                            {% else %}
+                            <div class="suggestion-card__placeholder">📦</div>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                        <div class="suggestion-card__body">
+                            <p class="suggestion-card__title">{{ s.product.title|truncatewords:6 }}</p>
+                            <p class="suggestion-card__price">${{ s.product.price }}</p>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
         </div>
     </div>
 </section>

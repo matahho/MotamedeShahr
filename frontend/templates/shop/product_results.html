@@ -88,14 +88,6 @@
                href="{% url 'products:product-detail' product_uuid=product.uuid %}">
 
                 <div class="product-card__image-wrap">
-                    {% if product.attractiveness %}
-                    <span class="attractiveness-badge attractiveness-badge--{{ product.attractiveness }}">
-                        {% if product.attractiveness == 'green' %}✓ Best Match
-                        {% elif product.attractiveness == 'yellow' %}Good Match
-                        {% elif product.attractiveness == 'red' %}Not Recommended
-                        {% endif %}
-                    </span>
-                    {% endif %}
                     {% with product.primary_image as img %}
                     {% if img %}
                     <img src="{{ img.image.url }}"

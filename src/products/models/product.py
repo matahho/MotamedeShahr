@@ -5,12 +5,6 @@ import uuid
 from model_utils.models import TimeStampedModel
 
 
-class ProductAttractiveness(models.TextChoices):
-    RED = 'red'
-    GREEN = 'green'
-    YELLOW = 'yellow'
-
-
 class Product(TimeStampedModel):
     uuid = models.UUIDField(
         default=uuid.uuid4,
@@ -35,11 +29,6 @@ class Product(TimeStampedModel):
         help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}',
     )
     is_available = models.BooleanField(default=True)
-    attractiveness = models.CharField(
-        choices=ProductAttractiveness.choices,
-        null=True,
-        blank=True,
-    )
     technical_rate = models.IntegerField(
         choices=[(i, i) for i in range(1, 6)],
         null=True,
