@@ -13,10 +13,11 @@ class ReviewAdmin(admin.ModelAdmin):
     list_editable = ['status']
     ordering = ['-created']
     readonly_fields = ['product', 'user', 'rating', 'description', 'created', 'modified']
+    filter_horizontal = ['tags']
 
     fieldsets = [
         (None, {'fields': ['product', 'user', 'rating', 'description']}),
-        ('Moderation', {'fields': ['status']}),
+        ('Moderation', {'fields': ['status', 'tags']}),
         ('Timestamps', {'fields': ['created', 'modified']}),
     ]
 

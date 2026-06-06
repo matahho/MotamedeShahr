@@ -36,21 +36,6 @@
                 {% endif %}
                 {% endfor %}
 
-                {% if product.technical_rate %}
-                <div class="detail-technical-rate">
-                    <span class="tech-rate-label">Technical Rating</span>
-                    <div class="tech-rate-stars">
-                        {% for i in "12345" %}
-                        <svg class="tech-star {% if forloop.counter <= product.technical_rate %}tech-star--filled{% endif %}"
-                             viewBox="0 0 24 24" width="18" height="18">
-                            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-                        </svg>
-                        {% endfor %}
-                        <span class="tech-rate-value">{{ product.technical_rate }}/5</span>
-                    </div>
-                </div>
-                {% endif %}
-
                 <p class="detail-price">${{ product.price }}</p>
 
                 <!-- Tags as action pills -->
@@ -79,15 +64,6 @@
                     {% endfor %}
                 </ul>
                 {% endif %}
-            </div>
-
-            <!-- Price History chart -->
-            <div class="detail-price-history">
-                <h3 class="detail-section-label">Price History</h3>
-                <canvas id="priceChart" height="160"></canvas>
-                <p class="price-history-empty" id="priceHistoryEmpty" style="display:none">
-                    No price history recorded yet.
-                </p>
             </div>
 
             <!-- CTA buttons -->
@@ -142,6 +118,73 @@
         </div><!-- /.detail-right -->
 
     </div><!-- /.detail-main -->
+
+    <!-- ── Insights row ──────────────────────────────────────────────────── -->
+    <div class="detail-insights">
+
+        <!-- Card 1: Technical Review -->
+        <div class="insight-card">
+            <h3 class="insight-card__title">Technical Review</h3>
+            {% if technical_review %}
+            <div class="insight-tech-stars">
+                {% for i in "12345" %}
+                <svg class="tech-star {% if forloop.counter <= technical_review.rate %}tech-star--filled{% endif %}"
+                     viewBox="0 0 24 24" width="20" height="20">
+                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                </svg>
+                {% endfor %}
+                <span class="tech-rate-value">{{ technical_review.rate }}/5</span>
+            </div>
+            <p class="insight-tech-desc">{{ technical_review.description }}</p>
+            {% if technical_review.link %}
+            <a href="{{ technical_review.link }}" class="insight-tech-link" target="_blank" rel="noopener">Learn more →</a>
+            {% endif %}
+            {% else %}
+            <p class="insight-empty">No technical review available yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Card 2: Customer Review Summary -->
+        <div class="insight-card">
+            <h3 class="insight-card__title">Customers say</h3>
+            {% if overall_review %}
+            <p class="insight-summary">{{ overall_review.summary }}</p>
+            <span class="insight-ai-badge">
+                <span class="insight-ai-dot">ai</span>
+                Generated from the text of customer reviews
+            </span>
+            {% if review_categories %}
+            <p class="insight-categories-label">Select to learn more</p>
+            <div class="insight-categories">
+                {% for cat in review_categories %}
+                {% if cat.link %}<a href="{{ cat.link }}" class="insight-cat insight-cat--{{ cat.sentiment }}" target="_blank" rel="noopener">{% else %}<span class="insight-cat insight-cat--{{ cat.sentiment }}">{% endif %}
+                    {% if cat.sentiment == 'positive' %}
+                    <svg class="insight-cat__icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    {% elif cat.sentiment == 'negative' %}
+                    <svg class="insight-cat__icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
+                    {% else %}
+                    <svg class="insight-cat__icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 Q6 8 9 12 Q12 16 15 12 Q18 8 21 12"/></svg>
+                    {% endif %}
+                    {{ cat.name }}<span class="insight-cat__count"> ({{ cat.mention_count }})</span>
+                {% if cat.link %}</a>{% else %}</span>{% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <p class="insight-empty">No customer review summary available yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Card 3: Price History -->
+        <div class="insight-card">
+            <h3 class="insight-card__title">Price History</h3>
+            <canvas id="priceChart" height="180"></canvas>
+            <p class="price-history-empty" id="priceHistoryEmpty" style="display:none">
+                No price history recorded yet.
+            </p>
+        </div>
+
+    </div><!-- /.detail-insights -->
 
     <!-- ── Similar Products In This Category ──────────────────────────────── -->
     {% if similar_products %}

@@ -22,6 +22,8 @@ class Review(TimeStampedModel):
         default=ReviewStatus.PENDING,
     )
 
+    tags = models.ManyToManyField('products.ReviewCategory', blank=True, related_name='reviews')
+
     class Meta:
         unique_together = ('product', 'user')
         ordering = ['-created']

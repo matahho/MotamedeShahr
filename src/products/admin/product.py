@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 
-from products.models import Product, ProductImage
+from products.models import Product, ProductImage, ReviewCategory, OverallReview, TechnicalReview
 
 
 class ProductImageInline(admin.TabularInline):
@@ -23,6 +23,26 @@ class ProductImageInline(admin.TabularInline):
     preview.short_description = 'Preview'
 
 
+class ReviewCategoryInline(admin.TabularInline):
+    model = ReviewCategory
+    extra = 0
+    fields = ['name', 'sentiment', 'link']
+
+
+class OverallReviewInline(admin.StackedInline):
+    model = OverallReview
+    extra = 0
+    fields = ['summary']
+    max_num = 1
+
+
+class TechnicalReviewInline(admin.StackedInline):
+    model = TechnicalReview
+    extra = 0
+    fields = ['rate', 'description', 'link']
+    max_num = 1
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = [
@@ -33,13 +53,12 @@ class ProductAdmin(admin.ModelAdmin):
         'images_count',
         'tag_list_display',
         'created',
-        'technical_rate',
     ]
     list_filter = ['category', 'is_available']
     list_editable = ['is_available']
     search_fields = ['title', 'description', 'category__name']
     ordering = ['category', 'title']
-    inlines = [ProductImageInline]
+    inlines = [ProductImageInline, ReviewCategoryInline, OverallReviewInline, TechnicalReviewInline]
 
     fieldsets = [
         (
@@ -51,7 +70,6 @@ class ProductAdmin(admin.ModelAdmin):
                     'description',
                     'price',
                     'is_available',
-                    'technical_rate',
                 ],
             },
         ),

@@ -29,11 +29,6 @@ class Product(TimeStampedModel):
         help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}',
     )
     is_available = models.BooleanField(default=True)
-    technical_rate = models.IntegerField(
-        choices=[(i, i) for i in range(1, 6)],
-        null=True,
-        blank=True,
-    )
 
     def clean(self):
         for attr in self.category.required_attributes:

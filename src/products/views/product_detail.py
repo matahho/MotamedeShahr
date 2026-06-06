@@ -55,7 +55,22 @@ class ProductDetailView(View):
         return avg_rating
 
     def get(self, request, product_uuid):
-        product = get_object_or_404(Product, uuid=product_uuid, is_available=True)
+        from django.core.exceptions import ObjectDoesNotExist
+
+        product = get_object_or_404(
+            Product.objects.select_related('technical_review', 'overall_review').prefetch_related('review_categories'),
+            uuid=product_uuid,
+            is_available=True,
+        )
+        try:
+            technical_review = product.technical_review
+        except ObjectDoesNotExist:
+            technical_review = None
+        try:
+            overall_review = product.overall_review
+        except ObjectDoesNotExist:
+            overall_review = None
+        review_categories = list(product.review_categories.all())
 
         images = list(product.images.order_by('order'))
         primary_image = next((img for img in images if img.is_primary), images[0] if images else None)
@@ -100,5 +115,8 @@ class ProductDetailView(View):
             'user_review': user_review,
             'user_any_review': user_any_review,
             'price_history_json': self._get_price_history_json(product),
+            'technical_review': technical_review,
+            'overall_review': overall_review,
+            'review_categories': review_categories,
         }
         return render(request, 'shop/product_detail.html', context)

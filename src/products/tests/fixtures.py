@@ -23,5 +23,4 @@ def product(category) -> Product:
         tags=['M4Pro', 'MacOS'],
         attributes={'producer': 'Apple'},
         is_available=True,
-        technical_rate=5,
     )
