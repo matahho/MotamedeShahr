@@ -34,7 +34,7 @@ class SessionResultsView(View):
             products_qs = products_qs.filter(attributes__contains=combined_filter)
         if search_query:
             products_qs = products_qs.filter(Q(title__icontains=search_query) | Q(description__icontains=search_query))
-        products_qs = products_qs.order_by('attractiveness')[:NUMBER_OF_RESULTS]
+        products_qs = products_qs.order_by('title')[:NUMBER_OF_RESULTS]
 
         products = list(products_qs)
 

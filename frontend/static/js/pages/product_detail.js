@@ -199,6 +199,54 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('DOMContentLoaded', initSlideshow);
 })();
 
+// ── Review reactions (like / dislike) ────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.review-reactions').forEach(container => {
+        const url = container.dataset.reactUrl;
+        if (!url) return;
+
+        container.querySelectorAll('.reaction-btn[data-reaction]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const reaction = btn.dataset.reaction;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    body: JSON.stringify({ reaction }),
+                });
+                if (!res.ok) return;
+
+                const data = await res.json();
+                const likeBtn = container.querySelector('.reaction-btn--like');
+                const dislikeBtn = container.querySelector('.reaction-btn--dislike');
+
+                likeBtn.querySelector('.reaction-count').textContent = data.likes;
+                dislikeBtn.querySelector('.reaction-count').textContent = data.dislikes;
+
+                const userReaction = data.user_reaction;
+
+                [likeBtn, dislikeBtn].forEach(b => {
+                    b.classList.remove('reaction-btn--active');
+                    const svg = b.querySelector('svg');
+                    if (svg) svg.setAttribute('fill', 'none');
+                });
+
+                if (userReaction === 'like') {
+                    likeBtn.classList.add('reaction-btn--active');
+                    const svg = likeBtn.querySelector('svg');
+                    if (svg) svg.setAttribute('fill', 'currentColor');
+                } else if (userReaction === 'dislike') {
+                    dislikeBtn.classList.add('reaction-btn--active');
+                    const svg = dislikeBtn.querySelector('svg');
+                    if (svg) svg.setAttribute('fill', 'currentColor');
+                }
+            });
+        });
+    });
+});
+
 // ── Add to cart feedback ──────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     const addBtn = document.querySelector('.cta-add-cart');

@@ -281,6 +281,38 @@
     position: relative;
 }
 
+/* ── Recommendation pill (card body) ─────────────────────── */
+
+.product-card__recommendation {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 50px;
+    white-space: nowrap;
+    width: fit-content;
+}
+
+.recommendation--our_choice {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.recommendation--reviews_are_ok {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+.recommendation--cheapest_price {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
 /* Attractiveness badge */
 .attractiveness-badge {
     position: absolute;

@@ -1,7 +1,6 @@
 import pytest
 
 from products.models import Product, Category
-from products.models.product import ProductAttractiveness
 
 
 @pytest.fixture
@@ -24,6 +23,4 @@ def product(category) -> Product:
         tags=['M4Pro', 'MacOS'],
         attributes={'producer': 'Apple'},
         is_available=True,
-        attractiveness=ProductAttractiveness.GREEN,
-        technical_rate=5,
     )

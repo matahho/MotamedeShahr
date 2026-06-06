@@ -165,6 +165,23 @@
 
 .question-link:hover { color: #1530a0; text-decoration: underline; }
 
+.question-info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a3bc1;
+    opacity: 0.7;
+    text-decoration: none;
+    vertical-align: middle;
+    margin-left: 6px;
+    transition: opacity .15s, color .15s;
+}
+
+.question-info-icon:hover {
+    opacity: 1;
+    color: #1530a0;
+}
+
 /* ============================================================
    Option cards
    ============================================================ */

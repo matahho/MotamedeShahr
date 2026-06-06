@@ -3,6 +3,7 @@ from django.urls import path
 
 from .views.product_detail import ProductDetailView
 from .views.product_review import ProductReviewView
+from .views.review_reaction import ReviewReactionView
 from .views.session_results import SessionResultsView
 
 app_name = 'products'
@@ -23,5 +24,10 @@ urlpatterns = [
         'product/<uuid:product_uuid>/review/',
         ProductReviewView.as_view(),
         name='product-review',
+    ),
+    path(
+        'product/<uuid:product_uuid>/review/<int:review_id>/react/',
+        ReviewReactionView.as_view(),
+        name='review-react',
     ),
 ]

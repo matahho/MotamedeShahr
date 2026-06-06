@@ -40,8 +40,6 @@ async function performSearch(query) {
         });
         const data = await response.json();
         if (data.status === 'ok') {
-            // Save to search history (client-side for now)
-            addToHistory(query);
             window.location.href = data.redirect_url;
         } else {
             alert(data.error || 'Search failed');
@@ -52,43 +50,6 @@ async function performSearch(query) {
         alert('Network error');
         hideLoading();
     }
-}
-
-// Add search term to history (simple client-side storage)
-function addToHistory(term) {
-    let history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
-    if (!history.includes(term)) {
-        history.unshift(term);
-        if (history.length > 5) history.pop();
-        localStorage.setItem('searchHistory', JSON.stringify(history));
-        renderHistory();
-    }
-}
-
-function renderHistory() {
-    const historyContainer = document.getElementById('searchHistoryList');
-    if (!historyContainer) return;
-    const history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
-    if (history.length === 0) {
-        historyContainer.innerHTML = '<div class="history-item" data-search="">No recent searches</div>';
-        return;
-    }
-    historyContainer.innerHTML = history.map(term =>
-        `<div class="history-item" data-search="${term}">${term}</div>`
-    ).join('');
-    attachHistoryClickEvents();
-}
-
-function attachHistoryClickEvents() {
-    document.querySelectorAll('.history-item').forEach(item => {
-        item.addEventListener('click', (e) => {
-            const searchTerm = item.dataset.search;
-            if (searchTerm) {
-                document.getElementById('searchInput').value = searchTerm;
-                performSearch(searchTerm);
-            }
-        });
-    });
 }
 
 // ========== CATEGORY SELECTION ==========
@@ -140,9 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'Enter') performSearch(searchInput.value);
         });
     }
-
-    // Load search history from localStorage
-    renderHistory();
 
     // Category cards
     initCategoryCards();

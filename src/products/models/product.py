@@ -5,10 +5,10 @@ import uuid
 from model_utils.models import TimeStampedModel
 
 
-class ProductAttractiveness(models.TextChoices):
-    RED = 'red'
-    GREEN = 'green'
-    YELLOW = 'yellow'
+class RecommendationTag(models.TextChoices):
+    OUR_CHOICE = 'our_choice', 'Our Choice'
+    REVIEWS_ARE_OK = 'reviews_are_ok', 'Reviews are Ok'
+    CHEAPEST_PRICE = 'cheapest_price', 'Cheapest Price'
 
 
 class Product(TimeStampedModel):
@@ -35,13 +35,9 @@ class Product(TimeStampedModel):
         help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}',
     )
     is_available = models.BooleanField(default=True)
-    attractiveness = models.CharField(
-        choices=ProductAttractiveness.choices,
-        null=True,
-        blank=True,
-    )
-    technical_rate = models.IntegerField(
-        choices=[(i, i) for i in range(1, 6)],
+    recommendation_tag = models.CharField(
+        max_length=20,
+        choices=RecommendationTag.choices,
         null=True,
         blank=True,
     )

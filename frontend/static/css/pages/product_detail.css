@@ -81,6 +81,24 @@
     border: 1px solid #fecaca;
 }
 
+.detail-attractiveness--our_choice {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.detail-attractiveness--reviews_are_ok {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+.detail-attractiveness--cheapest_price {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
 /* Tags */
 .detail-tags {
     display: flex;
@@ -295,29 +313,7 @@
     transform: scale(1.35);
 }
 
-/* ── Technical Rate ─────────────────────────────────────── */
-
-.detail-technical-rate {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 8px;
-}
-
-.tech-rate-label {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    color: #6b7280;
-    white-space: nowrap;
-}
-
-.tech-rate-stars {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-}
+/* ── Star SVG (shared by tech review card and review sections) ── */
 
 .tech-star polygon {
     fill: #e5e7eb;
@@ -337,20 +333,140 @@
     margin-left: 4px;
 }
 
-/* ── Price History chart ─────────────────────────────────── */
+/* ── Insights row ────────────────────────────────────────── */
 
-.detail-price-history {
+.detail-insights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 32px;
+}
+
+.insight-card {
     background: #fff;
     border-radius: 16px;
     padding: 24px;
     border: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
+.insight-card__title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #111827;
+    margin: 0;
+}
+
+/* Technical review card */
+.insight-tech-stars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.insight-tech-desc {
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.65;
+    margin: 0;
+}
+
+.insight-tech-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a3bc1;
+    text-decoration: none;
+    align-self: flex-start;
+}
+
+.insight-tech-link:hover { text-decoration: underline; }
+
+/* Customer summary card */
+.insight-summary {
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.insight-ai-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.insight-ai-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #374151;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+    font-style: italic;
+    flex-shrink: 0;
+}
+
+.insight-categories-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    margin: 2px 0 0;
+}
+
+.insight-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.insight-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: default;
+}
+
+a.insight-cat { cursor: pointer; }
+a.insight-cat:hover { text-decoration: underline; }
+
+.insight-cat--positive { color: #1a3bc1; }
+.insight-cat--negative { color: #b91c1c; }
+.insight-cat--neutral  { color: #6b7280; }
+
+.insight-cat__icon { flex-shrink: 0; }
+
+.insight-cat__count {
+    font-weight: 400;
+    color: #6b7280;
+}
+
+/* Price history card */
 .price-history-empty {
     font-size: 13px;
     color: #9ca3af;
     text-align: center;
-    margin: 16px 0 0;
+    margin: 8px 0 0;
+}
+
+/* Empty state (all cards) */
+.insight-empty {
+    font-size: 13px;
+    color: #9ca3af;
+    font-style: italic;
+    margin: 0;
 }
 
 /* ── Similar products ────────────────────────────────────── */
@@ -834,6 +950,8 @@
 @media (max-width: 1024px) {
     .detail-right { width: 340px; }
     .similar-grid { grid-template-columns: repeat(2, 1fr); }
+    .detail-insights { grid-template-columns: 1fr 1fr; }
+    .detail-insights .insight-card:last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 768px) {
@@ -846,4 +964,72 @@
     .similar-grid { grid-template-columns: 1fr; }
     .detail-title { font-size: 22px; }
     .detail-cta { flex-direction: column; }
+    .detail-insights { grid-template-columns: 1fr; }
+    .detail-insights .insight-card:last-child { grid-column: auto; }
 }
+
+/* ── Review pending notice ───────────────────────────────── */
+
+.review-pending-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #854d0e;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+/* ── Review reactions (like / dislike) ───────────────────── */
+
+.review-reactions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.reaction-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    background: #f9fafb;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+    line-height: 1;
+}
+
+.reaction-btn:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+    color: #374151;
+}
+
+.reaction-btn--like.reaction-btn--active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+.reaction-btn--dislike.reaction-btn--active {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.review-reactions--readonly .reaction-btn {
+    cursor: default;
+    pointer-events: none;
+}
+
+.reaction-count { font-variant-numeric: tabular-nums; }

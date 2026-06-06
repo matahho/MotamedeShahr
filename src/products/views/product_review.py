@@ -1,16 +1,15 @@
 import json
 
-from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
-from django.utils.decorators import method_decorator
 from django.views import View
 
 from products.models import Product, Review
+from products.models.review import ReviewStatus
+from core.mixins import LoginRequiredMixin
 
 
-@method_decorator(login_required(login_url='/accounts/login/'), name='dispatch')
-class ProductReviewView(View):
+class ProductReviewView(LoginRequiredMixin, View):
 
     def post(self, request, product_uuid):
         product = get_object_or_404(Product, uuid=product_uuid, is_available=True)
@@ -21,7 +20,11 @@ class ProductReviewView(View):
             Review.objects.update_or_create(
                 product=product,
                 user=request.user,
-                defaults={'rating': int(rating), 'description': description},
+                defaults={
+                    'rating': int(rating),
+                    'description': description,
+                    'status': ReviewStatus.PENDING,
+                },
             )
 
         return redirect(f"{request.META.get('HTTP_REFERER', '/')}#reviews")
@@ -43,7 +46,8 @@ class ProductReviewView(View):
 
         review.rating = rating
         review.description = description
-        review.save(update_fields=['rating', 'description'])
+        review.status = ReviewStatus.PENDING
+        review.save(update_fields=['rating', 'description', 'status'])
 
         return JsonResponse({'status': 'ok'})
 
