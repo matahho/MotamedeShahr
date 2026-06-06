@@ -81,6 +81,24 @@
     border: 1px solid #fecaca;
 }
 
+.detail-attractiveness--our_choice {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.detail-attractiveness--reviews_are_ok {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+.detail-attractiveness--cheapest_price {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
 /* Tags */
 .detail-tags {
     display: flex;

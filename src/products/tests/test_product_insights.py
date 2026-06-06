@@ -189,6 +189,7 @@ class TestReviewCategoryMentionCountOnProductPage:
         self, product, user, api_client_without_auth_header
     ):
         tagged_cat = ReviewCategory.objects.create(product=product, name='Design', sentiment=Sentiment.POSITIVE)
+        ReviewCategory.objects.create(product=product, name='Noise', sentiment=Sentiment.NEGATIVE)
         review = Review.objects.create(product=product, user=user, rating=4, status=ReviewStatus.APPROVED)
         review.tags.add(tagged_cat)
 

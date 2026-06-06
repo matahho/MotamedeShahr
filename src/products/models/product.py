@@ -5,6 +5,12 @@ import uuid
 from model_utils.models import TimeStampedModel
 
 
+class RecommendationTag(models.TextChoices):
+    OUR_CHOICE = 'our_choice', 'Our Choice'
+    REVIEWS_ARE_OK = 'reviews_are_ok', 'Reviews are Ok'
+    CHEAPEST_PRICE = 'cheapest_price', 'Cheapest Price'
+
+
 class Product(TimeStampedModel):
     uuid = models.UUIDField(
         default=uuid.uuid4,
@@ -29,6 +35,12 @@ class Product(TimeStampedModel):
         help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}',
     )
     is_available = models.BooleanField(default=True)
+    recommendation_tag = models.CharField(
+        max_length=20,
+        choices=RecommendationTag.choices,
+        null=True,
+        blank=True,
+    )
 
     def clean(self):
         for attr in self.category.required_attributes:

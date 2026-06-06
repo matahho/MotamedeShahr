@@ -1,4 +1,4 @@
-from .product import Product
+from .product import Product, RecommendationTag
 from .product_image import ProductImage
 from .category import Category
 from .review import Review, ReviewStatus

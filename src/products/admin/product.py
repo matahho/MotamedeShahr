@@ -50,11 +50,12 @@ class ProductAdmin(admin.ModelAdmin):
         'category',
         'price',
         'is_available',
+        'recommendation_tag',
         'images_count',
         'tag_list_display',
         'created',
     ]
-    list_filter = ['category', 'is_available']
+    list_filter = ['category', 'is_available', 'recommendation_tag']
     list_editable = ['is_available']
     search_fields = ['title', 'description', 'category__name']
     ordering = ['category', 'title']
@@ -70,6 +71,7 @@ class ProductAdmin(admin.ModelAdmin):
                     'description',
                     'price',
                     'is_available',
+                    'recommendation_tag',
                 ],
             },
         ),
