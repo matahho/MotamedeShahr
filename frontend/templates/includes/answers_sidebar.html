@@ -1,0 +1,26 @@
+<aside class="results-sidebar">
+    <h3 class="sidebar-title">Your answers</h3>
+
+    <div class="sidebar-answers">
+        {% for answer in answers %}
+        <details class="sidebar-answer" open>
+            <summary class="sidebar-q-row">
+                <span class="sidebar-q-num">{{ forloop.counter }}</span>
+                <span class="sidebar-q-text">{{ answer.question.text }}</span>
+                <svg class="sidebar-q-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </summary>
+            <div class="sidebar-options">
+                {% for option in answer.selected_options.all %}
+                <span class="sidebar-option-pill">{{ option.value }}</span>
+                {% endfor %}
+            </div>
+        </details>
+        {% empty %}
+        <p class="sidebar-empty">No answers recorded.</p>
+        {% endfor %}
+    </div>
+
+    <a href="/" class="btn-start-over">↩ Start over</a>
+</aside>
