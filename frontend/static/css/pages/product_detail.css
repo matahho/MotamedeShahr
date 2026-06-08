@@ -7,6 +7,27 @@
     padding-bottom: 80px;
 }
 
+/* ── Optional 3-col wrapper when a questionnaire session is in context ─── */
+
+.detail-with-sidebar {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+}
+
+.detail-with-sidebar > .detail-main {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 860px) {
+    .detail-with-sidebar { flex-direction: column; }
+    .detail-with-sidebar > .results-sidebar {
+        width: 100%;
+        position: static;
+    }
+}
+
 /* ── Main section: 2-col ─────────────────────────────────── */
 
 .detail-main {

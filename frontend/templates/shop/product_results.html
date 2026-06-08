@@ -13,32 +13,7 @@
 <div class="results-layout container">
 
     <!-- ── Sidebar ──────────────────────────────────────────── -->
-    <aside class="results-sidebar">
-        <h3 class="sidebar-title">Your answers</h3>
-
-        <div class="sidebar-answers">
-            {% for answer in answers %}
-            <details class="sidebar-answer" open>
-                <summary class="sidebar-q-row">
-                    <span class="sidebar-q-num">{{ forloop.counter }}</span>
-                    <span class="sidebar-q-text">{{ answer.question.text }}</span>
-                    <svg class="sidebar-q-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <polyline points="6 9 12 15 18 9"/>
-                    </svg>
-                </summary>
-                <div class="sidebar-options">
-                    {% for option in answer.selected_options.all %}
-                    <span class="sidebar-option-pill">{{ option.value }}</span>
-                    {% endfor %}
-                </div>
-            </details>
-            {% empty %}
-            <p class="sidebar-empty">No answers recorded.</p>
-            {% endfor %}
-        </div>
-
-        <a href="/" class="btn-start-over">↩ Start over</a>
-    </aside>
+    {% include 'includes/answers_sidebar.html' %}
 
     <!-- ── Main ─────────────────────────────────────────────── -->
     <div class="results-main">
@@ -85,7 +60,7 @@
         <div class="results-grid">
             {% for product in products %}
             <a class="product-card"
-               href="{% url 'products:product-detail' product_uuid=product.uuid %}">
+               href="{% url 'products:product-detail' product_uuid=product.uuid %}?session={{ session.uuid }}">
 
                 <div class="product-card__image-wrap">
                     {% with product.primary_image as img %}
@@ -139,7 +114,7 @@
                             </button>
                             <button class="btn-buy-now"
                                     data-uuid="{{ product.uuid }}"
-                                    data-url="{% url 'products:product-detail' product_uuid=product.uuid %}">
+                                    data-url="{% url 'products:product-detail' product_uuid=product.uuid %}?session={{ session.uuid }}">
                                 Buy now
                             </button>
                         </div>

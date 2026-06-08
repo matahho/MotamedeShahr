@@ -1,4 +1,5 @@
 import json
+import uuid as uuid_lib
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, render
 from django.views import View
@@ -6,6 +7,7 @@ from django.views import View
 from products.models import Product, ProductImage, Review
 from products.models.review import ReviewStatus
 from products.models.review_reaction import ReactionType
+from questionnaires.models import QuestionnaireSession
 
 NUMBER_OF_SIMILAR_PRODUCTS = 3
 
@@ -53,6 +55,22 @@ class ProductDetailView(View):
         if reviews:
             avg_rating = round(sum(r.rating for r in reviews) / len(reviews), 1)
         return avg_rating
+
+    def _get_session_and_answers(self, request):
+        session_uuid = request.GET.get('session')
+        if not session_uuid:
+            return None, []
+        try:
+            uuid_lib.UUID(session_uuid)
+        except (ValueError, TypeError):
+            return None, []
+        session = QuestionnaireSession.objects.filter(uuid=session_uuid).first()
+        if not session:
+            return None, []
+        answers = list(
+            session.answers.select_related('question').prefetch_related('selected_options').order_by('question__order')
+        )
+        return session, answers
 
     def get(self, request, product_uuid):
         from django.core.exceptions import ObjectDoesNotExist
@@ -104,6 +122,8 @@ class ProductDetailView(View):
             review.dislikes_count = sum(1 for r in all_reactions if r.reaction_type == ReactionType.DISLIKE)
             review.user_reaction = user_reactions.get(review.pk)
 
+        session, answers = self._get_session_and_answers(request)
+
         context = {
             'product': product,
             'images': images,
@@ -118,5 +138,7 @@ class ProductDetailView(View):
             'technical_review': technical_review,
             'overall_review': overall_review,
             'review_categories': review_categories,
+            'session': session,
+            'answers': answers,
         }
         return render(request, 'shop/product_detail.html', context)
