@@ -490,6 +490,124 @@ a.insight-cat:hover { text-decoration: underline; }
     margin: 0;
 }
 
+/* ── Reviews expand/collapse trigger (lives in the Customers Say card) ─── */
+
+.insight-reviews-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: auto;
+    padding: 9px 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 50px;
+    background: transparent;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.insight-reviews-toggle:hover {
+    border-color: #1a3bc1;
+    color: #1a3bc1;
+    background: #eef1fc;
+}
+
+.insight-reviews-toggle__count {
+    color: #9ca3af;
+    font-weight: 500;
+}
+
+.insight-reviews-toggle:hover .insight-reviews-toggle__count {
+    color: #1a3bc1;
+}
+
+.insight-reviews-toggle__chevron {
+    transition: transform .2s;
+}
+
+.insight-reviews-toggle[aria-expanded="true"] .insight-reviews-toggle__chevron {
+    transform: rotate(180deg);
+}
+
+/* Collapsed: the reviews section is fully hidden so it adds zero size to its
+   Customers Say card parent. */
+.detail-reviews.is-collapsed {
+    display: none;
+}
+
+/* Expanded: pops out of flow as a fixed centered modal — the Customers Say
+   card's own size never changes. */
+.detail-reviews:not(.is-collapsed) {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    background: rgba(17, 24, 39, .55);
+    padding: 48px 20px;
+    animation: detail-reviews-backdrop-fade .15s ease-out;
+}
+
+.detail-reviews:not(.is-collapsed) > .detail-reviews__content {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 760px;
+    padding: 32px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+    position: relative;
+    animation: detail-reviews-modal-rise .2s ease-out;
+}
+
+.detail-reviews__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #f3f4f6;
+    border-radius: 50%;
+    color: #374151;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, color .15s;
+}
+
+.detail-reviews__close:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.detail-reviews.is-collapsed .detail-reviews__close { display: none; }
+
+body.reviews-modal-open { overflow: hidden; }
+
+@keyframes detail-reviews-backdrop-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes detail-reviews-modal-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+    .detail-reviews:not(.is-collapsed) { padding: 24px 12px; }
+    .detail-reviews:not(.is-collapsed) > .detail-reviews__content { padding: 24px 20px; }
+}
+
 /* ── Similar products ────────────────────────────────────── */
 
 .detail-similar {

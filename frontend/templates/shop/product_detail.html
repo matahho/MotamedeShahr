@@ -195,6 +195,206 @@
             {% else %}
             <p class="insight-empty">No customer review summary available yet.</p>
             {% endif %}
+
+            <button type="button"
+                    class="insight-reviews-toggle"
+                    aria-expanded="false"
+                    aria-controls="reviews">
+                <span class="insight-reviews-toggle__label">Read customer reviews</span>
+                <span class="insight-reviews-toggle__count">({{ reviews|length }})</span>
+                <svg class="insight-reviews-toggle__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+        <!-- ── Reviews ───────────────────────────────────────────── -->
+        <section class="detail-reviews is-collapsed" id="reviews">
+            <div class="detail-reviews__content">
+            <button type="button" class="detail-reviews__close" aria-label="Close reviews">×</button>
+            <div class="reviews-header">
+                <h2 class="reviews-title">Customer Reviews</h2>
+                {% if avg_rating %}
+                <div class="reviews-avg">
+                    <span class="reviews-avg-score">{{ avg_rating }}</span>
+                    <div class="reviews-avg-stars">
+                        {% for i in "12345" %}
+                        <svg class="rev-star {% if forloop.counter <= avg_rating %}rev-star--filled{% elif forloop.counter|add:"-1" < avg_rating %}rev-star--half{% endif %}"
+                             viewBox="0 0 24 24" width="20" height="20">
+                            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                        </svg>
+                        {% endfor %}
+                    </div>
+                    <span class="reviews-count">{{ reviews|length }} review{{ reviews|length|pluralize }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Review form / pending notice -->
+            {% if request.user.is_authenticated %}
+                {% if user_any_review and user_any_review.status == 'pending' and not user_review %}
+                <div class="review-pending-notice">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Your review is awaiting moderation.
+                </div>
+                {% elif not user_any_review or user_any_review.status == 'disapproved' %}
+                <form class="review-form" method="post" action="{% url 'products:product-review' product_uuid=product.uuid %}">
+                    {% csrf_token %}
+                    <h3 class="review-form-title">Write a Review</h3>
+                    <div class="star-picker">
+                        {% for i in "54321" %}
+                        <input type="radio" name="rating" id="star{{ forloop.counter0|add:'1' }}" value="{{ forloop.revcounter }}" class="star-input" required>
+                        <label for="star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
+                            <svg viewBox="0 0 24 24" width="32" height="32">
+                                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                            </svg>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <textarea name="description" class="review-textarea" placeholder="Share your thoughts about this product (optional)" rows="4"></textarea>
+                    <button type="submit" class="review-submit">Submit Review</button>
+                </form>
+                {% endif %}
+            {% else %}
+            <div class="review-login-prompt">
+                <a href="/accounts/login/?next={{ request.path }}#reviews">Log in</a> to leave a review.
+            </div>
+            {% endif %}
+
+            <!-- Review list -->
+            {% if reviews %}
+            <div class="reviews-list">
+
+                <!-- User's own review always first -->
+                {% if user_review %}
+                <div class="review-card review-card--own">
+                    <div class="review-card__avatar">{{ user_review.user.username|first|upper }}</div>
+                    <div class="review-card__body">
+                        <div class="review-card__meta">
+                            <span class="review-card__author">{{ user_review.user.username }} <span class="review-card__you">You</span></span>
+                            <div class="review-card__stars">
+                                {% for i in "12345" %}
+                                <svg class="rev-star {% if forloop.counter <= user_review.rating %}rev-star--filled{% endif %}"
+                                     viewBox="0 0 24 24" width="14" height="14">
+                                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                                </svg>
+                                {% endfor %}
+                            </div>
+                            <span class="review-card__date">{{ user_review.created|date:"M j, Y" }}</span>
+                            <button type="button" class="review-edit-btn" data-target="edit-form-own">Edit</button>
+                        </div>
+                        {% if user_review.description %}
+                        <p class="review-card__text">{{ user_review.description }}</p>
+                        {% endif %}
+
+                        <!-- Like/Dislike -->
+                        <div class="review-reactions"
+                             data-react-url="{% url 'products:review-react' product_uuid=product.uuid review_id=user_review.pk %}"
+                             data-user-reaction="{{ user_review.user_reaction|default:'' }}">
+                            <button class="reaction-btn reaction-btn--like {% if user_review.user_reaction == 'like' %}reaction-btn--active{% endif %}"
+                                    data-reaction="like">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if user_review.user_reaction == 'like' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                                <span class="reaction-count">{{ user_review.likes_count }}</span>
+                            </button>
+                            <button class="reaction-btn reaction-btn--dislike {% if user_review.user_reaction == 'dislike' %}reaction-btn--active{% endif %}"
+                                    data-reaction="dislike">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if user_review.user_reaction == 'dislike' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                                <span class="reaction-count">{{ user_review.dislikes_count }}</span>
+                            </button>
+                        </div>
+
+                        <!-- Inline edit form (submits via fetch PATCH) -->
+                        <form class="review-edit-form" id="edit-form-own"
+                              data-review-url="{% url 'products:product-review' product_uuid=product.uuid %}">
+                            <div class="star-picker">
+                                {% for i in "54321" %}
+                                <input type="radio" name="rating"
+                                       id="edit-star{{ forloop.counter0|add:'1' }}"
+                                       value="{{ forloop.revcounter }}"
+                                       class="star-input"
+                                       {% if user_review.rating == forloop.revcounter %}checked{% endif %}
+                                       required>
+                                <label for="edit-star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
+                                    <svg viewBox="0 0 24 24" width="28" height="28">
+                                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                                    </svg>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <textarea name="description" class="review-textarea" rows="3"
+                                      placeholder="Update your thoughts...">{{ user_review.description }}</textarea>
+                            <div class="review-edit-actions">
+                                <button type="submit" class="review-submit">Save Changes</button>
+                                <button type="button" class="review-cancel-btn" data-target="edit-form-own">Cancel</button>
+                                <button type="button" class="review-delete-btn"
+                                        data-review-url="{% url 'products:product-review' product_uuid=product.uuid %}">
+                                    Delete Review
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Other reviews -->
+                {% for review in reviews %}
+                {% if review != user_review %}
+                <div class="review-card">
+                    <div class="review-card__avatar">{{ review.user.username|first|upper }}</div>
+                    <div class="review-card__body">
+                        <div class="review-card__meta">
+                            <span class="review-card__author">{{ review.user.username }}</span>
+                            <div class="review-card__stars">
+                                {% for i in "12345" %}
+                                <svg class="rev-star {% if forloop.counter <= review.rating %}rev-star--filled{% endif %}"
+                                     viewBox="0 0 24 24" width="14" height="14">
+                                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                                </svg>
+                                {% endfor %}
+                            </div>
+                            <span class="review-card__date">{{ review.created|date:"M j, Y" }}</span>
+                        </div>
+                        {% if review.description %}
+                        <p class="review-card__text">{{ review.description }}</p>
+                        {% endif %}
+
+                        <!-- Like/Dislike -->
+                        {% if request.user.is_authenticated %}
+                        <div class="review-reactions"
+                             data-react-url="{% url 'products:review-react' product_uuid=product.uuid review_id=review.pk %}"
+                             data-user-reaction="{{ review.user_reaction|default:'' }}">
+                            <button class="reaction-btn reaction-btn--like {% if review.user_reaction == 'like' %}reaction-btn--active{% endif %}"
+                                    data-reaction="like">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if review.user_reaction == 'like' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                                <span class="reaction-count">{{ review.likes_count }}</span>
+                            </button>
+                            <button class="reaction-btn reaction-btn--dislike {% if review.user_reaction == 'dislike' %}reaction-btn--active{% endif %}"
+                                    data-reaction="dislike">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if review.user_reaction == 'dislike' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                                <span class="reaction-count">{{ review.dislikes_count }}</span>
+                            </button>
+                        </div>
+                        {% else %}
+                        <div class="review-reactions review-reactions--readonly">
+                            <span class="reaction-btn reaction-btn--like">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                                <span class="reaction-count">{{ review.likes_count }}</span>
+                            </span>
+                            <span class="reaction-btn reaction-btn--dislike">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                                <span class="reaction-count">{{ review.dislikes_count }}</span>
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+
+            </div>
+            {% else %}
+            <p class="reviews-empty">No reviews yet. Be the first to share your experience!</p>
+            {% endif %}
+
+            </div><!-- /.detail-reviews__content -->
+        </section>
         </div>
 
         <!-- Card 3: Price History -->
@@ -255,194 +455,6 @@
         </div>
     </section>
     {% endif %}
-
-    <!-- ── Reviews ───────────────────────────────────────────── -->
-    <section class="detail-reviews" id="reviews">
-        <div class="reviews-header">
-            <h2 class="reviews-title">Customer Reviews</h2>
-            {% if avg_rating %}
-            <div class="reviews-avg">
-                <span class="reviews-avg-score">{{ avg_rating }}</span>
-                <div class="reviews-avg-stars">
-                    {% for i in "12345" %}
-                    <svg class="rev-star {% if forloop.counter <= avg_rating %}rev-star--filled{% elif forloop.counter|add:"-1" < avg_rating %}rev-star--half{% endif %}"
-                         viewBox="0 0 24 24" width="20" height="20">
-                        <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-                    </svg>
-                    {% endfor %}
-                </div>
-                <span class="reviews-count">{{ reviews|length }} review{{ reviews|length|pluralize }}</span>
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- Review form / pending notice -->
-        {% if request.user.is_authenticated %}
-            {% if user_any_review and user_any_review.status == 'pending' and not user_review %}
-            <div class="review-pending-notice">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Your review is awaiting moderation.
-            </div>
-            {% elif not user_any_review or user_any_review.status == 'disapproved' %}
-            <form class="review-form" method="post" action="{% url 'products:product-review' product_uuid=product.uuid %}">
-                {% csrf_token %}
-                <h3 class="review-form-title">Write a Review</h3>
-                <div class="star-picker">
-                    {% for i in "54321" %}
-                    <input type="radio" name="rating" id="star{{ forloop.counter0|add:'1' }}" value="{{ forloop.revcounter }}" class="star-input" required>
-                    <label for="star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
-                        <svg viewBox="0 0 24 24" width="32" height="32">
-                            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-                        </svg>
-                    </label>
-                    {% endfor %}
-                </div>
-                <textarea name="description" class="review-textarea" placeholder="Share your thoughts about this product (optional)" rows="4"></textarea>
-                <button type="submit" class="review-submit">Submit Review</button>
-            </form>
-            {% endif %}
-        {% else %}
-        <div class="review-login-prompt">
-            <a href="/accounts/login/?next={{ request.path }}#reviews">Log in</a> to leave a review.
-        </div>
-        {% endif %}
-
-        <!-- Review list -->
-        {% if reviews %}
-        <div class="reviews-list">
-
-            <!-- User's own review always first -->
-            {% if user_review %}
-            <div class="review-card review-card--own">
-                <div class="review-card__avatar">{{ user_review.user.username|first|upper }}</div>
-                <div class="review-card__body">
-                    <div class="review-card__meta">
-                        <span class="review-card__author">{{ user_review.user.username }} <span class="review-card__you">You</span></span>
-                        <div class="review-card__stars">
-                            {% for i in "12345" %}
-                            <svg class="rev-star {% if forloop.counter <= user_review.rating %}rev-star--filled{% endif %}"
-                                 viewBox="0 0 24 24" width="14" height="14">
-                                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-                            </svg>
-                            {% endfor %}
-                        </div>
-                        <span class="review-card__date">{{ user_review.created|date:"M j, Y" }}</span>
-                        <button type="button" class="review-edit-btn" data-target="edit-form-own">Edit</button>
-                    </div>
-                    {% if user_review.description %}
-                    <p class="review-card__text">{{ user_review.description }}</p>
-                    {% endif %}
-
-                    <!-- Like/Dislike -->
-                    <div class="review-reactions"
-                         data-react-url="{% url 'products:review-react' product_uuid=product.uuid review_id=user_review.pk %}"
-                         data-user-reaction="{{ user_review.user_reaction|default:'' }}">
-                        <button class="reaction-btn reaction-btn--like {% if user_review.user_reaction == 'like' %}reaction-btn--active{% endif %}"
-                                data-reaction="like">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if user_review.user_reaction == 'like' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
-                            <span class="reaction-count">{{ user_review.likes_count }}</span>
-                        </button>
-                        <button class="reaction-btn reaction-btn--dislike {% if user_review.user_reaction == 'dislike' %}reaction-btn--active{% endif %}"
-                                data-reaction="dislike">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if user_review.user_reaction == 'dislike' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
-                            <span class="reaction-count">{{ user_review.dislikes_count }}</span>
-                        </button>
-                    </div>
-
-                    <!-- Inline edit form (submits via fetch PATCH) -->
-                    <form class="review-edit-form" id="edit-form-own"
-                          data-review-url="{% url 'products:product-review' product_uuid=product.uuid %}">
-                        <div class="star-picker">
-                            {% for i in "54321" %}
-                            <input type="radio" name="rating"
-                                   id="edit-star{{ forloop.counter0|add:'1' }}"
-                                   value="{{ forloop.revcounter }}"
-                                   class="star-input"
-                                   {% if user_review.rating == forloop.revcounter %}checked{% endif %}
-                                   required>
-                            <label for="edit-star{{ forloop.counter0|add:'1' }}" class="star-label" title="{{ forloop.revcounter }} stars">
-                                <svg viewBox="0 0 24 24" width="28" height="28">
-                                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-                                </svg>
-                            </label>
-                            {% endfor %}
-                        </div>
-                        <textarea name="description" class="review-textarea" rows="3"
-                                  placeholder="Update your thoughts...">{{ user_review.description }}</textarea>
-                        <div class="review-edit-actions">
-                            <button type="submit" class="review-submit">Save Changes</button>
-                            <button type="button" class="review-cancel-btn" data-target="edit-form-own">Cancel</button>
-                            <button type="button" class="review-delete-btn"
-                                    data-review-url="{% url 'products:product-review' product_uuid=product.uuid %}">
-                                Delete Review
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- Other reviews -->
-            {% for review in reviews %}
-            {% if review != user_review %}
-            <div class="review-card">
-                <div class="review-card__avatar">{{ review.user.username|first|upper }}</div>
-                <div class="review-card__body">
-                    <div class="review-card__meta">
-                        <span class="review-card__author">{{ review.user.username }}</span>
-                        <div class="review-card__stars">
-                            {% for i in "12345" %}
-                            <svg class="rev-star {% if forloop.counter <= review.rating %}rev-star--filled{% endif %}"
-                                 viewBox="0 0 24 24" width="14" height="14">
-                                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-                            </svg>
-                            {% endfor %}
-                        </div>
-                        <span class="review-card__date">{{ review.created|date:"M j, Y" }}</span>
-                    </div>
-                    {% if review.description %}
-                    <p class="review-card__text">{{ review.description }}</p>
-                    {% endif %}
-
-                    <!-- Like/Dislike -->
-                    {% if request.user.is_authenticated %}
-                    <div class="review-reactions"
-                         data-react-url="{% url 'products:review-react' product_uuid=product.uuid review_id=review.pk %}"
-                         data-user-reaction="{{ review.user_reaction|default:'' }}">
-                        <button class="reaction-btn reaction-btn--like {% if review.user_reaction == 'like' %}reaction-btn--active{% endif %}"
-                                data-reaction="like">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if review.user_reaction == 'like' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
-                            <span class="reaction-count">{{ review.likes_count }}</span>
-                        </button>
-                        <button class="reaction-btn reaction-btn--dislike {% if review.user_reaction == 'dislike' %}reaction-btn--active{% endif %}"
-                                data-reaction="dislike">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="{% if review.user_reaction == 'dislike' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
-                            <span class="reaction-count">{{ review.dislikes_count }}</span>
-                        </button>
-                    </div>
-                    {% else %}
-                    <div class="review-reactions review-reactions--readonly">
-                        <span class="reaction-btn reaction-btn--like">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
-                            <span class="reaction-count">{{ review.likes_count }}</span>
-                        </span>
-                        <span class="reaction-btn reaction-btn--dislike">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
-                            <span class="reaction-count">{{ review.dislikes_count }}</span>
-                        </span>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
-            {% endfor %}
-
-        </div>
-        {% else %}
-        <p class="reviews-empty">No reviews yet. Be the first to share your experience!</p>
-        {% endif %}
-
-    </section>
 
 </div><!-- /.detail-page -->
 {% endblock %}

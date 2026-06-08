@@ -283,3 +283,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// ── Reviews modal (trigger sits inside the Customers Say card) ─────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const reviewsSection = document.getElementById('reviews');
+    const reviewsToggle = document.querySelector('.insight-reviews-toggle');
+    if (!reviewsSection || !reviewsToggle) return;
+
+    const closeBtn = reviewsSection.querySelector('.detail-reviews__close');
+
+    function setExpanded(expanded) {
+        reviewsSection.classList.toggle('is-collapsed', !expanded);
+        reviewsToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        document.body.classList.toggle('reviews-modal-open', expanded);
+    }
+
+    reviewsToggle.addEventListener('click', () => {
+        setExpanded(reviewsSection.classList.contains('is-collapsed'));
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', () => setExpanded(false));
+
+    // Backdrop click (clicks outside .detail-reviews__content) closes the modal.
+    reviewsSection.addEventListener('click', (e) => {
+        if (e.target === reviewsSection) setExpanded(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !reviewsSection.classList.contains('is-collapsed')) {
+            setExpanded(false);
+        }
+    });
+
+    if (window.location.hash === '#reviews') setExpanded(true);
+});
