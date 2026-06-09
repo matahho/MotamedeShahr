@@ -76,7 +76,9 @@ class ProductDetailView(View):
         from django.core.exceptions import ObjectDoesNotExist
 
         product = get_object_or_404(
-            Product.objects.select_related('technical_review', 'overall_review').prefetch_related('review_categories'),
+            Product.objects.select_related('technical_review', 'overall_review').prefetch_related(
+                'review_categories', 'technical_review__references'
+            ),
             uuid=product_uuid,
             is_available=True,
         )

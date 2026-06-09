@@ -158,9 +158,15 @@
                 <span class="tech-rate-value">{{ technical_review.rate }}/5</span>
             </div>
             <p class="insight-tech-desc">{{ technical_review.description }}</p>
-            {% if technical_review.link %}
-            <a href="{{ technical_review.link }}" class="insight-tech-link" target="_blank" rel="noopener">Learn more →</a>
+            {% with refs=technical_review.references.all %}
+            {% if refs %}
+            <div class="insight-tech-refs">
+                {% for ref in refs %}
+                <a href="{{ ref.url }}" class="insight-tech-link" target="_blank" rel="noopener">{{ ref.name }} →<br></a>
+                {% endfor %}
+            </div>
             {% endif %}
+            {% endwith %}
             {% else %}
             <p class="insight-empty">No technical review available yet.</p>
             {% endif %}

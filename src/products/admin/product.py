@@ -2,7 +2,14 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 
-from products.models import Product, ProductImage, ReviewCategory, OverallReview, TechnicalReview
+from products.models import (
+    Product,
+    ProductImage,
+    ReviewCategory,
+    OverallReview,
+    TechnicalReview,
+    TechnicalReviewReference,
+)
 
 
 class ProductImageInline(admin.TabularInline):
@@ -36,11 +43,24 @@ class OverallReviewInline(admin.StackedInline):
     max_num = 1
 
 
+class TechnicalReviewReferenceInline(admin.TabularInline):
+    model = TechnicalReviewReference
+    extra = 1
+    fields = ['name', 'url']
+
+
 class TechnicalReviewInline(admin.StackedInline):
     model = TechnicalReview
     extra = 0
-    fields = ['rate', 'description', 'link']
+    fields = ['rate', 'description']
     max_num = 1
+
+
+@admin.register(TechnicalReview)
+class TechnicalReviewAdmin(admin.ModelAdmin):
+    list_display = ['product', 'rate']
+    fields = ['product', 'rate', 'description']
+    inlines = [TechnicalReviewReferenceInline]
 
 
 @admin.register(Product)
