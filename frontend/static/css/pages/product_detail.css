@@ -358,10 +358,33 @@
 
 .detail-insights {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 2fr 3fr;
     gap: 20px;
-    align-items: start;
+    align-items: stretch;
     margin-top: 32px;
+}
+
+.insight-left-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.insight-card--chart {
+    height: 100%;
+}
+
+.price-chart-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+}
+
+.price-chart-wrap canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100% !important;
+    height: 100% !important;
 }
 
 .insight-card {
@@ -1089,8 +1112,7 @@ body.reviews-modal-open { overflow: hidden; }
 @media (max-width: 1024px) {
     .detail-right { width: 340px; }
     .similar-grid { grid-template-columns: repeat(2, 1fr); }
-    .detail-insights { grid-template-columns: 1fr 1fr; }
-    .detail-insights .insight-card:last-child { grid-column: 1 / -1; }
+    .detail-insights { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 768px) {
@@ -1104,7 +1126,6 @@ body.reviews-modal-open { overflow: hidden; }
     .detail-title { font-size: 22px; }
     .detail-cta { flex-direction: column; }
     .detail-insights { grid-template-columns: 1fr; }
-    .detail-insights .insight-card:last-child { grid-column: auto; }
 }
 
 /* ── Review pending notice ───────────────────────────────── */

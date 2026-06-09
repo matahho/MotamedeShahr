@@ -144,6 +144,8 @@
     <!-- ── Insights row ──────────────────────────────────────────────────── -->
     <div class="detail-insights">
 
+        <div class="insight-left-stack">
+
         <!-- Card 1: Technical Review -->
         <div class="insight-card">
             <h3 class="insight-card__title">Technical Review</h3>
@@ -403,10 +405,14 @@
         </section>
         </div>
 
+        </div><!-- /.insight-left-stack -->
+
         <!-- Card 3: Price History -->
-        <div class="insight-card">
+        <div class="insight-card insight-card--chart">
             <h3 class="insight-card__title">Price History</h3>
-            <canvas id="priceChart" height="180"></canvas>
+            <div class="price-chart-wrap">
+                <canvas id="priceChart"></canvas>
+            </div>
             <p class="price-history-empty" id="priceHistoryEmpty" style="display:none">
                 No price history recorded yet.
             </p>
