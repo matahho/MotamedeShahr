@@ -473,7 +473,10 @@
 
 {% block extra_js %}
 <script>
-    const PRICE_DATA = {{ price_history_json|safe }};
+    const PRICE_DATA       = {{ price_history_json|safe }};
+    const DEAL_DATA        = {{ special_deals_json|safe }};
+    const FIRE_PRICE_BUY   = {{ fire_price_buy }};
+    const FIRE_PRICE_AVOID = {{ fire_price_avoid }};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="{% static 'js/pages/product_detail.js' %}"></script>

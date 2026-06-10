@@ -8,3 +8,4 @@ from .price_history import PriceHistory
 from .review_category import ReviewCategory, Sentiment
 from .overall_review import OverallReview
 from .technical_review import TechnicalReview, TechnicalReviewReference
+from .special_deal_price_history import SpecialDealPriceHistory
