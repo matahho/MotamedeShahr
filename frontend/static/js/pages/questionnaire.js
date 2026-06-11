@@ -1,15 +1,4 @@
-/* questionnaire.js — step-by-step questionnaire flow */
-
-let currentIndex = 0;
-
-const slides = Array.from(document.querySelectorAll('.question-slide'));
-const stepCircles = Array.from(document.querySelectorAll('.step'));
-const stepLines = Array.from(document.querySelectorAll('.step-line'));
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
-const total = QUESTIONNAIRE_DATA.totalQuestions;
-
-// ── helpers ──────────────────────────────────────────────────
+/* questionnaire.js — tree-driven single-question flow */
 
 function getCSRFToken() {
     const match = document.cookie.split(';')
@@ -23,108 +12,30 @@ function showLoading() {
     if (el) el.style.display = 'flex';
 }
 
-// ── rendering ────────────────────────────────────────────────
-
-function renderQuestion(index) {
-    slides.forEach((slide, i) => {
-        slide.classList.toggle('question-slide--hidden', i !== index);
-    });
-
-    stepCircles.forEach((circle, i) => {
-        circle.classList.remove('step--active', 'step--completed');
-        if (i < index)      circle.classList.add('step--completed');
-        else if (i === index) circle.classList.add('step--active');
-    });
-
-    stepLines.forEach((line, i) => {
-        line.classList.toggle('step-line--completed', i < index);
-    });
-
-    // Prev button
-    prevBtn.style.visibility = index === 0 ? 'hidden' : 'visible';
-
-    // Next / Submit button
-    const isLast = index === total - 1;
-    nextBtn.textContent = isLast ? 'See Results →' : 'Next →';
-    nextBtn.classList.toggle('btn-next--submit', isLast);
+function getSelectedOptionIds() {
+    return Array.from(document.querySelectorAll('.option-input:checked'))
+        .map(i => parseInt(i.value, 10));
 }
 
-// ── validation ───────────────────────────────────────────────
-
-function currentSlideHasAnswer() {
-    const slide = slides[currentIndex];
-    const required = slide.dataset.required === 'true';
-    if (!required) return true;
-    return slide.querySelector('.option-input:checked') !== null;
+function hasAnswer() {
+    return getSelectedOptionIds().length > 0;
 }
 
 function markUnanswered() {
-    const slide = slides[currentIndex];
-    slide.querySelectorAll('.option-card').forEach(card => {
+    document.querySelectorAll('.option-card').forEach(card => {
         card.classList.add('option-card--error');
         setTimeout(() => card.classList.remove('option-card--error'), 800);
     });
 }
 
-// ── navigation ───────────────────────────────────────────────
-
-function nextQuestion() {
-    if (!currentSlideHasAnswer()) {
+async function submitAnswer() {
+    const optionIds = getSelectedOptionIds();
+    if (!optionIds.length) {
         markUnanswered();
         return;
     }
 
-    if (currentIndex < total - 1) {
-        currentIndex++;
-        renderQuestion(currentIndex);
-    } else {
-        submitAnswers();
-    }
-}
-
-function prevQuestion() {
-    if (currentIndex > 0) {
-        currentIndex--;
-        renderQuestion(currentIndex);
-    }
-}
-
-// Auto-advance for single choice
-function initAutoAdvance() {
-    slides.forEach((slide) => {
-        if (slide.dataset.questionType !== 'single_choice') return;
-        slide.querySelectorAll('.option-input').forEach(input => {
-            input.addEventListener('change', () => {
-                // Short delay so user sees the selection before advancing
-                setTimeout(() => {
-                    const idx = parseInt(slide.dataset.index, 10);
-                    if (idx === currentIndex && idx < total - 1) {
-                        currentIndex++;
-                        renderQuestion(currentIndex);
-                    } else if (idx === currentIndex && idx === total - 1) {
-                        // Last question is single_choice: auto-submit
-                        submitAnswers();
-                    }
-                }, 350);
-            });
-        });
-    });
-}
-
-// ── submission ───────────────────────────────────────────────
-
-function collectAnswers() {
-    return slides.map(slide => {
-        const questionId = parseInt(slide.dataset.questionId, 10);
-        const checked = Array.from(slide.querySelectorAll('.option-input:checked'));
-        const optionIds = checked.map(i => parseInt(i.value, 10));
-        return { question_id: questionId, option_ids: optionIds };
-    }).filter(a => a.option_ids.length > 0);
-}
-
-async function submitAnswers() {
     showLoading();
-    const answers = collectAnswers();
 
     try {
         const response = await fetch(QUESTIONNAIRE_DATA.submitUrl, {
@@ -133,7 +44,10 @@ async function submitAnswers() {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': getCSRFToken(),
             },
-            body: JSON.stringify({ answers }),
+            body: JSON.stringify({
+                question_id: QUESTIONNAIRE_DATA.questionId,
+                option_ids: optionIds,
+            }),
         });
 
         const data = await response.json();
@@ -150,9 +64,36 @@ async function submitAnswers() {
     }
 }
 
-// ── init ─────────────────────────────────────────────────────
+// Keep selected state visually in sync
+function initOptionHighlight() {
+    document.querySelectorAll('.option-card').forEach(card => {
+        const input = card.querySelector('.option-input');
+        if (!input) return;
+        input.addEventListener('change', () => {
+            if (input.type === 'radio') {
+                document.querySelectorAll('.option-card').forEach(c => c.classList.remove('option-card--selected'));
+            }
+            card.classList.toggle('option-card--selected', input.checked);
+        });
+    });
+}
+
+// Auto-advance for single-choice questions
+function initAutoAdvance() {
+    if (QUESTIONNAIRE_DATA.questionType !== 'single_choice') return;
+    document.querySelectorAll('.option-input').forEach(input => {
+        input.addEventListener('change', () => {
+            setTimeout(submitAnswer, 350);
+        });
+    });
+}
 
 document.addEventListener('DOMContentLoaded', () => {
-    renderQuestion(0);
+    initOptionHighlight();
     initAutoAdvance();
+
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) {
+        nextBtn.addEventListener('click', submitAnswer);
+    }
 });

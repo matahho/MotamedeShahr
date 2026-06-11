@@ -38,7 +38,7 @@ class CategorySelectionView(View):
     def post(self, request):
         category_uuid = request.POST.get('category_uuid')
         category = get_object_or_404(Category, uuid=category_uuid)
-        questionnaire = category.questionnaires.order_by('-version').first()
+        questionnaire = category.questionnaires.order_by('-modified').first()
 
         if not questionnaire:
             logger.error(f'No questionnaire available for this category: {category}')

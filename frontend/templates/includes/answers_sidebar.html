@@ -13,7 +13,7 @@
             </summary>
             <div class="sidebar-options">
                 {% for option in answer.selected_options.all %}
-                <span class="sidebar-option-pill">{{ option.value }}</span>
+                <span class="sidebar-option-pill">{{ option.text }}</span>
                 {% endfor %}
             </div>
         </details>

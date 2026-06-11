@@ -67,8 +67,7 @@ class TestSessionResultsView:
     ):
         matching_option = QuestionOption.objects.create(
             question=question,
-            value='Apple',
-            order=3,
+            text='Apple',
             product_filter={'producer': 'Apple'},
         )
         answer = Answer.objects.create(session=completed_questionnaire_session, question=question)
@@ -85,8 +84,7 @@ class TestSessionResultsView:
     ):
         non_matching_option = QuestionOption.objects.create(
             question=question,
-            value='Samsung',
-            order=3,
+            text='Samsung',
             product_filter={'producer': 'Samsung'},
         )
         answer = Answer.objects.create(session=completed_questionnaire_session, question=question)

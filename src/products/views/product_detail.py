@@ -82,7 +82,7 @@ class ProductDetailView(View):
         if not session:
             return None, []
         answers = list(
-            session.answers.select_related('question').prefetch_related('selected_options').order_by('question__order')
+            session.answers.select_related('question').prefetch_related('selected_options').order_by('question_id')
         )
         return session, answers
 

@@ -1,0 +1,70 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Tree Builder — {{ questionnaire.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:questionnaires_questionnaire_changelist' %}">Questionnaires</a>
+    &rsaquo; <a href="{% url 'admin:questionnaires_questionnaire_change' questionnaire.pk %}">{{ questionnaire.name }}</a>
+    &rsaquo; Tree Builder
+</div>
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/admin/tree_builder.css' %}">
+
+<div class="tb-page-header">
+    <h1 class="tb-page-title">
+        🌳 Tree Builder
+        <span class="tb-page-subtitle">{{ questionnaire.name }}</span>
+    </h1>
+    <a href="{% url 'admin:questionnaires_questionnaire_change' questionnaire.pk %}"
+       class="tb-back-link">← Back to questionnaire</a>
+</div>
+
+<div id="treeBuilderApp" class="tb-app">
+
+    <!-- ── Left Panel ── -->
+    <div class="tb-panel tb-panel--left">
+        <div class="tb-panel__header">
+            <span class="tb-panel__title">Questions</span>
+            <span class="tb-hint">Drag onto an option slot in the tree →</span>
+        </div>
+        <div class="tb-question-list" id="leftPanel"></div>
+        <button class="tb-btn-add-question" id="btnAddQuestion">+ Add Question</button>
+    </div>
+
+    <!-- ── Right Panel ── -->
+    <div class="tb-panel tb-panel--right">
+        <div class="tb-panel__header" style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+                <span class="tb-panel__title">Tree Structure</span>
+                <span class="tb-hint">drag node headers to rearrange &nbsp;•&nbsp; positions saved locally</span>
+            </div>
+            <button class="tb-btn tb-btn--ghost" id="btnResetLayout" style="font-size:11px;padding:4px 10px">Reset layout</button>
+        </div>
+        <div id="rightPanel"></div>
+    </div>
+
+</div>
+
+<!-- ── Modal ── -->
+<div class="tb-modal-overlay" id="modalOverlay" style="display:none">
+    <div class="tb-modal">
+        <h3 class="tb-modal__title" id="modalTitle"></h3>
+        <div id="modalBody"></div>
+        <div class="tb-modal__actions">
+            <button class="tb-btn tb-btn--ghost" id="modalCancel">Cancel</button>
+            <button class="tb-btn tb-btn--primary" id="modalConfirm">Add</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const QUESTIONNAIRE_ID = {{ questionnaire.id }};
+    let QUESTIONS = {{ questions_json|safe }};
+</script>
+<script src="{% static 'js/admin/tree_builder.js' %}"></script>
+{% endblock %}

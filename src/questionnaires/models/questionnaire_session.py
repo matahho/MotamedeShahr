@@ -22,6 +22,17 @@ class QuestionnaireSession(models.Model):
         max_length=31,
         choices=QuestionnaireSessionStatus.choices,
     )
+    current_question = models.ForeignKey(
+        'questionnaires.Question',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='active_sessions',
+    )
+    question_history = models.JSONField(
+        default=list,
+        help_text='Ordered list of question IDs already answered, used for Back navigation.',
+    )
     started_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
