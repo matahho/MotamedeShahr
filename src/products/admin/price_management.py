@@ -10,14 +10,13 @@ class ProductPriceProxy(Product):
         verbose_name_plural = 'Product Prices'
 
 
-class PriceHistoryReadOnlyInline(admin.TabularInline):
+class PriceHistoryInline(admin.TabularInline):
     model = PriceHistory
-    extra = 0
+    extra = 1
     fields = ['price', 'recorded_at']
-    readonly_fields = ['price', 'recorded_at']
     can_delete = False
     ordering = ['-recorded_at']
-    verbose_name_plural = 'Price History (read-only)'
+    verbose_name_plural = 'Price History'
 
 
 class SpecialDealInline(admin.TabularInline):
@@ -34,6 +33,6 @@ class ProductPriceAdmin(admin.ModelAdmin):
     list_filter = ['category']
     search_fields = ['title']
     ordering = ['category', 'title']
-    readonly_fields = ['title', 'category', 'price']
+    readonly_fields = ['title', 'category']
     fields = ['title', 'category', 'price', 'fire_price_buy', 'fire_price_avoid']
-    inlines = [PriceHistoryReadOnlyInline, SpecialDealInline]
+    inlines = [PriceHistoryInline, SpecialDealInline]
