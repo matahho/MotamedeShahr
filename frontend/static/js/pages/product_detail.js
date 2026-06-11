@@ -83,36 +83,122 @@ document.addEventListener('DOMContentLoaded', () => {
         const emptyMsg = document.getElementById('priceHistoryEmpty');
         if (!canvas || typeof PRICE_DATA === 'undefined') return;
 
-        if (!PRICE_DATA.length) {
+        const deals = (typeof DEAL_DATA !== 'undefined') ? DEAL_DATA : [];
+
+        if (!PRICE_DATA.length && !deals.length) {
             canvas.style.display = 'none';
             if (emptyMsg) emptyMsg.style.display = 'block';
             return;
         }
 
-        new Chart(canvas, {
+        const allDates = [...new Set([
+            ...PRICE_DATA.map(d => d.date),
+            ...deals.map(d => d.date),
+        ])].sort();
+
+        const chart = new Chart(canvas, {
             type: 'line',
             data: {
-                labels: PRICE_DATA.map(d => d.date),
-                datasets: [{
-                    label: 'Price ($)',
-                    data: PRICE_DATA.map(d => d.price),
-                    borderColor: '#1a3bc1',
-                    backgroundColor: 'rgba(26,59,193,0.08)',
-                    borderWidth: 2.5,
-                    pointBackgroundColor: '#1a3bc1',
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
-                    tension: 0.35,
-                    fill: true,
-                }],
+                labels: allDates,
+                datasets: [
+                    {
+                        label: 'Price ($)',
+                        data: allDates.map(date => {
+                            const e = PRICE_DATA.find(d => d.date === date);
+                            return e ? e.price : null;
+                        }),
+                        spanGaps: true,
+                        borderColor: '#1a3bc1',
+                        backgroundColor: 'rgba(26,59,193,0.08)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#1a3bc1',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.35,
+                        fill: true,
+                    },
+                    ...(FIRE_PRICE_BUY !== null ? [{
+                        label: 'Buy below',
+                        data: allDates.map(() => FIRE_PRICE_BUY),
+                        borderColor: '#16a34a',
+                        borderWidth: 1.5,
+                        borderDash: [6, 4],
+                        pointRadius: 0,
+                        pointHoverRadius: 0,
+                        fill: false,
+                        tension: 0,
+                    }] : []),
+                    ...(FIRE_PRICE_AVOID !== null ? [{
+                        label: 'Avoid above',
+                        data: allDates.map(() => FIRE_PRICE_AVOID),
+                        borderColor: '#dc2626',
+                        borderWidth: 1.5,
+                        borderDash: [6, 4],
+                        pointRadius: 0,
+                        pointHoverRadius: 0,
+                        fill: false,
+                        tension: 0,
+                    }] : []),
+                    {
+                        label: 'Special Deal',
+                        data: allDates.map(date => {
+                            const e = deals.find(d => d.date === date);
+                            return e ? e.price : null;
+                        }),
+                        showLine: true,
+                        borderColor: '#16a34a',
+                        borderWidth: 2,
+                        borderDash: [5, 4],
+                        tension: 0.35,
+                        spanGaps: true,
+                        pointRadius: 8,
+                        pointHoverRadius: 11,
+                        pointBackgroundColor: '#86efac',
+                        pointBorderColor: '#16a34a',
+                        pointBorderWidth: 2,
+                        fill: false,
+                    },
+                ],
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
+                onHover: (e, elements) => {
+                    const isDeal = elements.length && chart.data.datasets[elements[0].datasetIndex]?.label === 'Special Deal';
+                    canvas.style.cursor = isDeal ? 'pointer' : 'default';
+                },
                 plugins: {
-                    legend: { display: false },
+                    legend: {
+                        display: true,
+                        labels: {
+                            filter: item => item.text === 'Buy below' || item.text === 'Avoid above',
+                            font: { size: 11 },
+                            color: '#6b7280',
+                            boxWidth: 20,
+                            boxHeight: 2,
+                            padding: 12,
+                        },
+                    },
                     tooltip: {
                         callbacks: {
-                            label: ctx => `$${ctx.parsed.y.toFixed(2)}`,
+                            title: (items) => {
+                                const item = items[0];
+                                const dsLabel = chart.data.datasets[item.datasetIndex]?.label;
+                                if (dsLabel === 'Special Deal') {
+                                    const date = allDates[item.dataIndex];
+                                    const deal = deals.find(d => d.date === date);
+                                    return deal ? deal.name : date;
+                                }
+                                return item.label;
+                            },
+                            label: (ctx) => {
+                                const dsLabel = chart.data.datasets[ctx.datasetIndex]?.label;
+                                const prefix = dsLabel === 'Special Deal' ? 'Deal price'
+                                    : dsLabel === 'Buy below' ? 'Buy below'
+                                    : dsLabel === 'Avoid above' ? 'Avoid above'
+                                    : 'Price';
+                                return `${prefix}: $${ctx.parsed.y.toFixed(2)}`;
+                            },
                         },
                     },
                 },
@@ -131,6 +217,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                 },
             },
+        });
+
+        canvas.addEventListener('click', (e) => {
+            const pts = chart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
+            if (!pts.length) return;
+            const { datasetIndex, index } = pts[0];
+            if (chart.data.datasets[datasetIndex]?.label === 'Special Deal') {
+                const date = allDates[index];
+                const deal = deals.find(d => d.date === date);
+                if (deal?.url) window.open(deal.url, '_blank', 'noopener');
+            }
         });
     });
 })();

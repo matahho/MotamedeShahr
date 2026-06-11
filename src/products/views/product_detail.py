@@ -41,6 +41,20 @@ class ProductDetailView(View):
             ]
         )
 
+    def _get_special_deals_json(self, product):
+        deals = list(product.special_deals.values('name', 'url', 'price', 'deal_date'))
+        return json.dumps(
+            [
+                {
+                    'name': d['name'],
+                    'url': d['url'],
+                    'price': float(d['price']),
+                    'date': d['deal_date'].strftime('%Y-%m-%d'),
+                }
+                for d in deals
+            ]
+        )
+
     def _get_reviews(self, product):
         return (
             product.reviews.filter(status=ReviewStatus.APPROVED)
@@ -68,7 +82,7 @@ class ProductDetailView(View):
         if not session:
             return None, []
         answers = list(
-            session.answers.select_related('question').prefetch_related('selected_options').order_by('question__order')
+            session.answers.select_related('question').prefetch_related('selected_options').order_by('question_id')
         )
         return session, answers
 
@@ -76,7 +90,9 @@ class ProductDetailView(View):
         from django.core.exceptions import ObjectDoesNotExist
 
         product = get_object_or_404(
-            Product.objects.select_related('technical_review', 'overall_review').prefetch_related('review_categories'),
+            Product.objects.select_related('technical_review', 'overall_review').prefetch_related(
+                'review_categories', 'technical_review__references', 'special_deals'
+            ),
             uuid=product_uuid,
             is_available=True,
         )
@@ -135,6 +151,9 @@ class ProductDetailView(View):
             'user_review': user_review,
             'user_any_review': user_any_review,
             'price_history_json': self._get_price_history_json(product),
+            'special_deals_json': self._get_special_deals_json(product),
+            'fire_price_buy': float(product.fire_price_buy) if product.fire_price_buy else 'null',
+            'fire_price_avoid': float(product.fire_price_avoid) if product.fire_price_avoid else 'null',
             'technical_review': technical_review,
             'overall_review': overall_review,
             'review_categories': review_categories,

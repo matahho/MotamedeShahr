@@ -21,7 +21,7 @@ class SessionResultsView(View):
         # Build attribute filter from all selected options
         combined_filter = {}
         answers = list(
-            session.answers.select_related('question').prefetch_related('selected_options').order_by('question__order')
+            session.answers.select_related('question').prefetch_related('selected_options').order_by('question_id')
         )
         for answer in answers:
             for option in answer.selected_options.all():

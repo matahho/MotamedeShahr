@@ -12,7 +12,6 @@
 {% block content %}
 <div class="questionnaire-page">
 
-    <!-- Blurred side images -->
     {% if category.icon %}
     <div class="side-image side-image--left" aria-hidden="true">
         <img src="{{ category.icon.url }}" alt="">
@@ -22,33 +21,21 @@
     </div>
     {% endif %}
 
-    <!-- Main questionnaire card -->
     <div class="questionnaire-content">
 
-        <!-- Step indicators -->
+        <!-- Step counter -->
         <div class="steps" id="steps">
-            {% for question in questions %}
-            <div class="step{% if forloop.first %} step--active{% endif %}"
-                 data-step="{{ forloop.counter0 }}">
-                {{ forloop.counter }}
-            </div>
-            {% if not forloop.last %}
-            <div class="step-line" data-line="{{ forloop.counter0 }}"></div>
-            {% endif %}
-            {% endfor %}
+            <span class="step step--active">{{ step_number }}</span>
         </div>
 
-        <!-- Question slides -->
+        <!-- Single question -->
         <div class="questions-wrapper" id="questionsWrapper">
-            {% for question in questions %}
-            <div class="question-slide{% if not forloop.first %} question-slide--hidden{% endif %}"
-                 data-index="{{ forloop.counter0 }}"
+            <div class="question-slide"
                  data-question-id="{{ question.id }}"
-                 data-question-type="{{ question.question_type }}"
-                 data-required="{{ question.is_required|yesno:'true,false' }}">
+                 data-question-type="{{ question.question_type }}">
 
                 <h2 class="question-text">
-                    {{ forloop.counter }}. {{ question.text }}
+                    {{ step_number }}. {{ question.text }}
                     {% if question.link %}
                     <a href="{{ question.link }}" class="question-info-icon" target="_blank" rel="noopener noreferrer" title="Learn more">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -69,26 +56,28 @@
                 {% endif %}
 
                 <div class="options-list">
-                    {% for option in question.options.all %}
-                    <label class="option-card{% if option.image %} option-card--has-image{% endif %}"
+                    {% for option in options %}
+                    <label class="option-card{% if option.image %} option-card--has-image{% endif %}{% if option.id in existing_option_ids %} option-card--selected{% endif %}"
                            data-option-id="{{ option.id }}">
                         {% if question.question_type == 'single_choice' %}
                         <input type="radio"
                                name="q_{{ question.id }}"
                                value="{{ option.id }}"
-                               class="option-input">
+                               class="option-input"
+                               {% if option.id in existing_option_ids %}checked{% endif %}>
                         {% else %}
                         <input type="checkbox"
                                name="q_{{ question.id }}"
                                value="{{ option.id }}"
-                               class="option-input">
+                               class="option-input"
+                               {% if option.id in existing_option_ids %}checked{% endif %}>
                         {% endif %}
                         <span class="option-radio-dot"></span>
                         {% if option.image %}
-                        <img src="{{ option.image.url }}" alt="{{ option.value }}" class="option-image">
+                        <img src="{{ option.image.url }}" alt="{{ option.text }}" class="option-image">
                         {% endif %}
                         <div class="option-content">
-                            <span class="option-value">{{ option.value }}</span>
+                            <span class="option-value">{{ option.text }}</span>
                             {% if option.description %}
                             <span class="option-desc">{{ option.description }}</span>
                             {% endif %}
@@ -104,15 +93,16 @@
                 </div>
 
             </div>
-            {% endfor %}
         </div>
 
         <!-- Navigation -->
         <div class="questionnaire-nav">
-            <button class="btn-nav btn-prev" id="prevBtn" style="visibility: hidden;" onclick="prevQuestion()">
-                ← Back
-            </button>
-            <button class="btn-nav btn-next" id="nextBtn" onclick="nextQuestion()">
+            {% if has_history %}
+            <a href="?back=1" class="btn-nav btn-prev">← Back</a>
+            {% else %}
+            <span class="btn-nav btn-prev" style="visibility:hidden">← Back</span>
+            {% endif %}
+            <button class="btn-nav btn-next" id="nextBtn" type="button">
                 Next →
             </button>
         </div>
@@ -121,7 +111,6 @@
 
 </div><!-- /.questionnaire-page -->
 
-<!-- Partner logos scrolling strip -->
 <div class="partners-strip">
     <div class="partners-track">
         <span class="partner-logo">amazon</span>
@@ -130,7 +119,6 @@
         <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
         <span class="partner-logo">amazon</span>
         <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
-        <!-- duplicated for seamless loop -->
         <span class="partner-logo">amazon</span>
         <span class="partner-logo partner-logo--alibaba">Alibaba.com</span>
         <span class="partner-logo">amazon</span>
@@ -140,7 +128,6 @@
     </div>
 </div>
 
-<!-- Loading overlay -->
 <div id="loadingOverlay" class="loading-overlay" style="display:none;">
     <div class="loader"></div>
     <p>Finding your perfect match...</p>
@@ -152,7 +139,8 @@
     const QUESTIONNAIRE_DATA = {
         sessionUUID: "{{ session.uuid }}",
         submitUrl: "{% url 'questionnaires:product-questionnaires' questionnaire_session_uuid=session.uuid %}",
-        totalQuestions: {{ questions_count }}
+        questionId: {{ question.id }},
+        questionType: "{{ question.question_type }}"
     };
 </script>
 <script src="{% static 'js/pages/questionnaire.js' %}"></script>

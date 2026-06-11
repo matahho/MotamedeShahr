@@ -15,9 +15,8 @@ from questionnaires.models import (
 @pytest.fixture
 def questionnaire(category):
     return Questionnaire.objects.create(
-        name='Laptop Questionnaire Version-1',
+        name='Laptop Questionnaire',
         category=category,
-        version=1,
     )
 
 
@@ -27,23 +26,13 @@ def question_without_options(questionnaire):
         text='Are you a software developer?',
         questionnaire=questionnaire,
         question_type=QuestionType.single_choice,
-        order=1,
-        is_required=True,
     )
 
 
 @pytest.fixture
 def question(question_without_options):
-    QuestionOption.objects.create(
-        question=question_without_options,
-        value='Yes',
-        order=1,
-    )
-    QuestionOption.objects.create(
-        question=question_without_options,
-        value='No',
-        order=1,
-    )
+    QuestionOption.objects.create(question=question_without_options, text='Yes')
+    QuestionOption.objects.create(question=question_without_options, text='No')
     return question_without_options
 
 

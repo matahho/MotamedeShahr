@@ -13,7 +13,7 @@
             </summary>
             <div class="sidebar-options">
                 {% for option in answer.selected_options.all %}
-                <span class="sidebar-option-pill">{{ option.value }}</span>
+                <span class="sidebar-option-pill">{{ option.text }}</span>
                 {% endfor %}
             </div>
         </details>
@@ -22,5 +22,5 @@
         {% endfor %}
     </div>
 
-    <a href="/" class="btn-start-over">↩ Start over</a>
+    <a href="{% url 'products:session-results' questionnaire_session_uuid=session.uuid %}" class="btn-start-over">↩ Back To Results</a>
 </aside>

@@ -21,6 +21,20 @@ class Product(TimeStampedModel):
     category = models.ForeignKey('products.Category', on_delete=models.PROTECT, related_name='products')
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    fire_price_buy = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text='Buy if price drops below this value (shown as green line on chart)',
+    )
+    fire_price_avoid = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text='Avoid buying if price is above this value (shown as red line on chart)',
+    )
     tags = models.JSONField(
         default=list,
         blank=True,

@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 from model_bakery import baker
 
-from products.models import Review, ReviewCategory, OverallReview, TechnicalReview
+from products.models import Review, ReviewCategory, OverallReview, TechnicalReview, TechnicalReviewReference
 from products.models.review import ReviewStatus
 from products.models.review_category import Sentiment
 
@@ -36,16 +36,25 @@ class TestProductDetailTechnicalReview:
         assert tech.description == 'Solid build quality overall.'
 
     @pytest.mark.django_db()
-    def test_givenProductWithTechnicalReviewAndLink_whenVisitorLoadsProductPage_thenLinkIsExposedInContext(
+    def test_productWithTechnicalReviewAndLink_VisitorLoadsProductPage_LinkIsExposedInContext(
         self, product, api_client_without_auth_header
     ):
-        TechnicalReview.objects.create(
-            product=product, rate=3, description='Decent.', link='https://example.com/tech-review'
+        tr = TechnicalReview.objects.create(product=product, rate=3, description='Decent.')
+        TechnicalReviewReference.objects.create(
+            technical_review=tr,
+            name='Spec sheet',
+            url='https://www.example.com',
         )
 
         response = api_client_without_auth_header.get(self._url(product))
 
-        assert response.context['technical_review'].link == 'https://example.com/tech-review'
+        assert response.status_code == 200
+        tech = response.context['technical_review']
+        assert tech is not None
+        references = list(tech.references.all())
+        assert len(references) == 1
+        assert references[0].name == 'Spec sheet'
+        assert references[0].url == 'https://www.example.com'
 
     @pytest.mark.django_db()
     def test_givenProductWithTechnicalReviewRateOfFive_whenVisitorLoadsProductPage_thenRateInContextIsStillFive(

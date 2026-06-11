@@ -144,6 +144,8 @@
     <!-- ── Insights row ──────────────────────────────────────────────────── -->
     <div class="detail-insights">
 
+        <div class="insight-left-stack">
+
         <!-- Card 1: Technical Review -->
         <div class="insight-card">
             <h3 class="insight-card__title">Technical Review</h3>
@@ -158,9 +160,15 @@
                 <span class="tech-rate-value">{{ technical_review.rate }}/5</span>
             </div>
             <p class="insight-tech-desc">{{ technical_review.description }}</p>
-            {% if technical_review.link %}
-            <a href="{{ technical_review.link }}" class="insight-tech-link" target="_blank" rel="noopener">Learn more →</a>
+            {% with refs=technical_review.references.all %}
+            {% if refs %}
+            <div class="insight-tech-refs">
+                {% for ref in refs %}
+                <a href="{{ ref.url }}" class="insight-tech-link" target="_blank" rel="noopener">{{ ref.name }} →<br></a>
+                {% endfor %}
+            </div>
             {% endif %}
+            {% endwith %}
             {% else %}
             <p class="insight-empty">No technical review available yet.</p>
             {% endif %}
@@ -397,10 +405,14 @@
         </section>
         </div>
 
+        </div><!-- /.insight-left-stack -->
+
         <!-- Card 3: Price History -->
-        <div class="insight-card">
+        <div class="insight-card insight-card--chart">
             <h3 class="insight-card__title">Price History</h3>
-            <canvas id="priceChart" height="180"></canvas>
+            <div class="price-chart-wrap">
+                <canvas id="priceChart"></canvas>
+            </div>
             <p class="price-history-empty" id="priceHistoryEmpty" style="display:none">
                 No price history recorded yet.
             </p>
@@ -461,7 +473,10 @@
 
 {% block extra_js %}
 <script>
-    const PRICE_DATA = {{ price_history_json|safe }};
+    const PRICE_DATA       = {{ price_history_json|safe }};
+    const DEAL_DATA        = {{ special_deals_json|safe }};
+    const FIRE_PRICE_BUY   = {{ fire_price_buy }};
+    const FIRE_PRICE_AVOID = {{ fire_price_avoid }};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="{% static 'js/pages/product_detail.js' %}"></script>
