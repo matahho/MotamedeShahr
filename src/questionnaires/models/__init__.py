@@ -1,5 +1,5 @@
 from .questionnaire import *
 from .questionnaire_session import *
 from .question import *
-from .question_branch import *
+from .questionnaire_node import *
 from .answer import *

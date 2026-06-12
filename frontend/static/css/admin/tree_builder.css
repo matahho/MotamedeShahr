@@ -276,8 +276,13 @@
     gap: 6px;
     padding: 3px 4px;
     border-radius: 6px;
-    transition: background .1s;
+    transition: background .12s, box-shadow .12s;
 }
+.tb-opt-row--drop-over {
+    background: #dcfce7 !important;
+    box-shadow: inset 0 0 0 2px #4ade80;
+}
+.tb-opt-row--drop-over * { pointer-events: none; }
 .tb-opt-row:hover { background: #f8fafc; }
 .tb-opt-row--connected { background: #f0f9ff; }
 .tb-opt-row--connected:hover { background: #e0f2fe; }
@@ -503,13 +508,15 @@
 
 /* ── Empty / orphan states ────────────────────────────────────── */
 .tb-empty-canvas {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 100%;
     color: #cbd5e1;
     gap: 12px;
+    pointer-events: none; /* let drops pass through to canvas */
 }
 .tb-empty-canvas__icon { font-size: 44px; }
 .tb-empty-canvas__text { font-size: 14px; }

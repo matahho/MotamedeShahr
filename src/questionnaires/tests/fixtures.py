@@ -5,6 +5,7 @@ import pytest
 from questionnaires.models import (
     Questionnaire,
     Question,
+    QuestionnaireNode,
     QuestionType,
     QuestionOption,
     QuestionnaireSession,
@@ -33,6 +34,12 @@ def question_without_options(questionnaire):
 def question(question_without_options):
     QuestionOption.objects.create(question=question_without_options, text='Yes')
     QuestionOption.objects.create(question=question_without_options, text='No')
+    # Create a root node so sessions can start
+    QuestionnaireNode.objects.create(
+        questionnaire=question_without_options.questionnaire,
+        question=question_without_options,
+        parent=None,
+    )
     return question_without_options
 
 
