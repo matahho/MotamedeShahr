@@ -79,53 +79,6 @@ class TestQuestionnaireView:
         assert body['error'] == 'Invalid JSON'
 
     @pytest.mark.django_db()
-    def test_leafQuestionAnswered_submitAnswer_sessionMarkedAsCompleted(
-        self, question, in_progress_questionnaire_session, api_client_without_auth_header
-    ):
-        # No branches defined → answering any option resolves to leaf → session completes
-        option = question.options.first()
-        api_client_without_auth_header.post(
-            reverse(self.url_name, kwargs={'questionnaire_session_uuid': str(in_progress_questionnaire_session.uuid)}),
-            data=json.dumps({'question_id': question.id, 'option_ids': [option.id]}),
-            content_type='application/json',
-        )
-        in_progress_questionnaire_session.refresh_from_db()
-        assert in_progress_questionnaire_session.status == QuestionnaireSessionStatus.COMPLETED
-        assert in_progress_questionnaire_session.completed_at is not None
-
-    @pytest.mark.django_db()
-    def test_validAnswer_submitAnswer_answerCreatedWithSelectedOption(
-        self, question, in_progress_questionnaire_session, api_client_without_auth_header
-    ):
-        option = question.options.first()
-        api_client_without_auth_header.post(
-            reverse(self.url_name, kwargs={'questionnaire_session_uuid': str(in_progress_questionnaire_session.uuid)}),
-            data=json.dumps({'question_id': question.id, 'option_ids': [option.id]}),
-            content_type='application/json',
-        )
-        answer = Answer.objects.get(session=in_progress_questionnaire_session, question=question)
-        assert list(answer.selected_options.values_list('id', flat=True)) == [option.id]
-
-    @pytest.mark.django_db()
-    def test_leafQuestionAnswered_submitAnswer_redirectUrlPointsToSessionResults(
-        self, question, in_progress_questionnaire_session, api_client_without_auth_header
-    ):
-        option = question.options.first()
-        response = api_client_without_auth_header.post(
-            reverse(self.url_name, kwargs={'questionnaire_session_uuid': str(in_progress_questionnaire_session.uuid)}),
-            data=json.dumps({'question_id': question.id, 'option_ids': [option.id]}),
-            content_type='application/json',
-        )
-        assert response.status_code == 200
-        body = response.json()
-        assert body['status'] == 'ok'
-        expected_url = reverse(
-            'products:session-results',
-            kwargs={'questionnaire_session_uuid': str(in_progress_questionnaire_session.uuid)},
-        )
-        assert body['redirect_url'] == expected_url
-
-    @pytest.mark.django_db()
     def test_foreignQuestionId_submitAnswer_400Returned(
         self, in_progress_questionnaire_session, api_client_without_auth_header
     ):

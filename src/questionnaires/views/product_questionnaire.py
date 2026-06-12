@@ -8,78 +8,72 @@ from django.views import View
 
 from questionnaires.models import (
     Answer,
-    Question,
+    QuestionnaireNode,
     QuestionnaireSession,
     QuestionnaireSessionStatus,
 )
-from questionnaires.models.question_branch import QuestionBranch
 
 
-def _resolve_next_question(question, selected_option_ids):
-    """Both single- and multi-choice resolve through QuestionBranch.
-
-    Find the branch whose `required_options` is the largest subset of the user's
-    selection. Ties broken by `priority` (highest first).
-    """
+def _resolve_next_node(current_node, selected_option_ids):
+    """Pick the child node whose required_options is the largest subset of the
+    user's selection. Ties broken by priority (highest first)."""
     selected = set(selected_option_ids)
     if not selected:
         return None
-    best_branch = None
+    best = None
     best_size = -1
     best_priority = float('-inf')
-    branches = (
-        QuestionBranch.objects.filter(question=question).prefetch_related('required_options').order_by('-priority')
-    )
-    for branch in branches:
-        required = set(branch.required_options.values_list('id', flat=True))
+    for child in current_node.children.prefetch_related('required_options'):
+        required = set(child.required_options.values_list('id', flat=True))
         if not required or not required.issubset(selected):
             continue
         size = len(required)
-        if size > best_size or (size == best_size and branch.priority > best_priority):
-            best_size = size
-            best_priority = branch.priority
-            best_branch = branch
-    return best_branch.next_question if best_branch else None
+        if size > best_size or (size == best_size and child.priority > best_priority):
+            best, best_size, best_priority = child, size, child.priority
+    return best
 
 
 class ProductQuestionnaireView(View):
 
-    def _get_or_init_current_question(self, session):
-        if session.current_question_id:
-            return session.current_question
-        root = session.questionnaire.get_root_question()
+    def _get_or_init_current_node(self, session):
+        if session.current_node_id:
+            return session.current_node
+        root = session.questionnaire.get_root_node()
         if root:
-            session.current_question = root
-            session.save(update_fields=['current_question'])
+            session.current_node = root
+            session.save(update_fields=['current_node'])
         return root
 
     def get(self, request, questionnaire_session_uuid):
         session = get_object_or_404(
-            QuestionnaireSession.objects.select_related('questionnaire__category', 'current_question'),
+            QuestionnaireSession.objects.select_related('questionnaire__category', 'current_node__question'),
             uuid=questionnaire_session_uuid,
             status=QuestionnaireSessionStatus.IN_PROGRESS,
         )
 
-        # Back navigation
-        if request.GET.get('back') and session.question_history:
-            prev_question_id = session.question_history[-1]
-            session.question_history = session.question_history[:-1]
-            # Remove the answer for the question we're going back TO so user re-answers it
-            Answer.objects.filter(session=session, question_id=prev_question_id).delete()
-            session.current_question_id = prev_question_id
-            session.save(update_fields=['current_question', 'question_history'])
+        # Back navigation: pop last node off node_history
+        if request.GET.get('back') and session.node_history:
+            prev_node_id = session.node_history[-1]
+            session.node_history = session.node_history[:-1]
+            prev_node = QuestionnaireNode.objects.filter(id=prev_node_id).first()
+            if prev_node:
+                Answer.objects.filter(session=session, question_id=prev_node.question_id).delete()
+                session.current_node = prev_node
+            session.save(update_fields=['current_node', 'node_history'])
             return redirect(
                 reverse(
-                    'questionnaires:product-questionnaires', kwargs={'questionnaire_session_uuid': str(session.uuid)}
+                    'questionnaires:product-questionnaires',
+                    kwargs={'questionnaire_session_uuid': str(session.uuid)},
                 )
             )
 
-        question = self._get_or_init_current_question(session)
-        if not question:
+        node = self._get_or_init_current_node(session)
+        if not node:
             return redirect(
                 reverse('products:session-results', kwargs={'questionnaire_session_uuid': str(session.uuid)})
             )
 
+        question = node.question
         # Pre-load existing answer (for back-navigation display)
         existing_answer = (
             Answer.objects.filter(session=session, question=question).prefetch_related('selected_options').first()
@@ -89,7 +83,7 @@ class ProductQuestionnaireView(View):
         )
 
         options = list(question.options.order_by('id'))
-        step_number = len(session.question_history) + 1
+        step_number = len(session.node_history) + 1
 
         context = {
             'session': session,
@@ -97,14 +91,14 @@ class ProductQuestionnaireView(View):
             'options': options,
             'existing_option_ids': existing_option_ids,
             'step_number': step_number,
-            'has_history': bool(session.question_history),
+            'has_history': bool(session.node_history),
             'category': session.questionnaire.category,
         }
         return render(request, 'shop/questionnaire.html', context)
 
     def post(self, request, questionnaire_session_uuid):
         session = get_object_or_404(
-            QuestionnaireSession.objects.select_related('questionnaire', 'current_question'),
+            QuestionnaireSession.objects.select_related('questionnaire', 'current_node__question'),
             uuid=questionnaire_session_uuid,
             status=QuestionnaireSessionStatus.IN_PROGRESS,
         )
@@ -117,40 +111,44 @@ class ProductQuestionnaireView(View):
         question_id = data.get('question_id')
         option_ids = data.get('option_ids', [])
 
-        # Validate
-        if not session.questionnaire.questions.filter(id=question_id).exists():
+        node = session.current_node
+        if not node or node.question_id != question_id:
             return JsonResponse({'status': 'error', 'error': 'Invalid question'}, status=400)
 
-        question = Question.objects.get(id=question_id)
-
         # Save answer
-        answer, _ = Answer.objects.get_or_create(session=session, question=question)
+        answer, _ = Answer.objects.get_or_create(session=session, question_id=question_id)
         answer.selected_options.set(option_ids)
 
-        # Advance history
-        history = session.question_history or []
-        history.append(question_id)
+        history = list(session.node_history or [])
+        history.append(node.id)
 
-        # Resolve next question
-        next_q = _resolve_next_question(question, option_ids)
+        next_node = _resolve_next_node(node, option_ids)
 
-        if next_q is None:
+        if next_node is None:
             session.status = QuestionnaireSessionStatus.COMPLETED
             session.completed_at = timezone.now()
-            session.question_history = history
-            session.save(update_fields=['status', 'completed_at', 'question_history'])
-            redirect_url = reverse(
-                'products:session-results',
-                kwargs={'questionnaire_session_uuid': str(session.uuid)},
+            session.node_history = history
+            session.save(update_fields=['status', 'completed_at', 'node_history'])
+            return JsonResponse(
+                {
+                    'status': 'ok',
+                    'redirect_url': reverse(
+                        'products:session-results',
+                        kwargs={'questionnaire_session_uuid': str(session.uuid)},
+                    ),
+                }
             )
-            return JsonResponse({'status': 'ok', 'redirect_url': redirect_url})
 
-        session.current_question = next_q
-        session.question_history = history
-        session.save(update_fields=['current_question', 'question_history'])
+        session.current_node = next_node
+        session.node_history = history
+        session.save(update_fields=['current_node', 'node_history'])
 
-        next_url = reverse(
-            'questionnaires:product-questionnaires',
-            kwargs={'questionnaire_session_uuid': str(session.uuid)},
+        return JsonResponse(
+            {
+                'status': 'ok',
+                'redirect_url': reverse(
+                    'questionnaires:product-questionnaires',
+                    kwargs={'questionnaire_session_uuid': str(session.uuid)},
+                ),
+            }
         )
-        return JsonResponse({'status': 'ok', 'redirect_url': next_url})

@@ -6,8 +6,12 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from questionnaires.models import Questionnaire, Question, QuestionOption
-from questionnaires.models.question_branch import QuestionBranch
+from questionnaires.models import (
+    Question,
+    Questionnaire,
+    QuestionnaireNode,
+    QuestionOption,
+)
 
 
 @method_decorator(ensure_csrf_cookie, name='get')
@@ -15,41 +19,44 @@ class QuestionnaireTreeBuilderView(View):
 
     def get(self, request, questionnaire_id):
         questionnaire = get_object_or_404(Questionnaire, pk=questionnaire_id)
-        questions = list(
-            questionnaire.questions.prefetch_related(
-                'options',
-                'branches__required_options',
-                'branches__next_question',
-            ).order_by('id')
-        )
+
+        # Library: all reusable Questions in this questionnaire
+        questions = list(questionnaire.questions.prefetch_related('options', 'node_instances').order_by('id'))
         questions_data = [
             {
                 'id': q.id,
                 'text': q.text,
                 'question_type': q.question_type,
-                'options': [{'id': opt.id, 'text': opt.text} for opt in sorted(q.options.all(), key=lambda o: o.id)],
-                'branches': [
-                    {
-                        'id': b.id,
-                        'required_option_ids': [o.id for o in b.required_options.all()],
-                        'next_question_id': b.next_question_id,
-                        'priority': b.priority,
-                    }
-                    for b in q.branches.all()
-                ],
+                'options': [{'id': o.id, 'text': o.text} for o in q.options.order_by('id')],
+                'used_count': q.node_instances.count(),
             }
             for q in questions
         ]
+
+        # Tree: all nodes for this questionnaire
+        nodes = list(questionnaire.nodes.prefetch_related('required_options').order_by('id'))
+        nodes_data = [
+            {
+                'id': n.id,
+                'question_id': n.question_id,
+                'parent_id': n.parent_id,
+                'required_option_ids': [o.id for o in n.required_options.all()],
+                'priority': n.priority,
+            }
+            for n in nodes
+        ]
+
         return render(
             request,
             'admin/questionnaire_tree_builder.html',
             {
                 'questionnaire': questionnaire,
                 'questions_json': json.dumps(questions_data),
+                'nodes_json': json.dumps(nodes_data),
             },
         )
 
-    def post(self, request, questionnaire_id):
+    def post(self, request, questionnaire_id):  # NOQA: C901
         questionnaire = get_object_or_404(Questionnaire, pk=questionnaire_id)
         try:
             data = json.loads(request.body)
@@ -76,56 +83,148 @@ class QuestionnaireTreeBuilderView(View):
                         'text': q.text,
                         'question_type': q.question_type,
                         'options': [],
-                        'branches': [],
+                        'used_count': 0,
                     },
                 }
             )
 
         if action == 'add_option':
-            question = get_object_or_404(Question, id=data['question_id'], questionnaire=questionnaire)
+            question = get_object_or_404(
+                Question,
+                id=data['question_id'],
+                questionnaire=questionnaire,
+            )
             text = data.get('text', '').strip()
             if not text:
                 return JsonResponse({'ok': False, 'error': 'Text required'}, status=400)
             opt = QuestionOption.objects.create(question=question, text=text)
-            return JsonResponse(
-                {
-                    'ok': True,
-                    'option': {'id': opt.id, 'text': opt.text},
-                }
-            )
+            return JsonResponse({'ok': True, 'option': {'id': opt.id, 'text': opt.text}})
 
-        if action == 'create_branch':
-            question = get_object_or_404(Question, id=data['question_id'], questionnaire=questionnaire)
-            option_ids = data.get('option_ids', [])
-            next_q_id = data.get('next_question_id')
+        if action == 'add_node':
+            question = get_object_or_404(
+                Question,
+                id=data['question_id'],
+                questionnaire=questionnaire,
+            )
+            parent_id = data.get('parent_id')
+            required_option_ids = data.get('required_option_ids', [])
             priority = int(data.get('priority', 0) or 0)
-            branch = QuestionBranch.objects.create(
+
+            parent = None
+            if parent_id is not None:
+                parent = get_object_or_404(
+                    QuestionnaireNode,
+                    id=parent_id,
+                    questionnaire=questionnaire,
+                )
+            # parent_id is None → either the root or a floating node (to be wired later).
+            # The first parent=null node created is the walk's entry point; others are orphans.
+
+            node = QuestionnaireNode.objects.create(
+                questionnaire=questionnaire,
                 question=question,
-                next_question_id=next_q_id,
+                parent=parent,
                 priority=priority,
             )
-            branch.required_options.set(option_ids)
+            if required_option_ids:
+                node.required_options.set(required_option_ids)
             return JsonResponse(
                 {
                     'ok': True,
-                    'branch': {
-                        'id': branch.id,
-                        'required_option_ids': list(option_ids),
-                        'next_question_id': next_q_id,
-                        'priority': priority,
+                    'node': {
+                        'id': node.id,
+                        'question_id': node.question_id,
+                        'parent_id': node.parent_id,
+                        'required_option_ids': list(required_option_ids),
+                        'priority': node.priority,
                     },
                 }
             )
 
-        if action == 'delete_branch':
-            branch = get_object_or_404(QuestionBranch, id=data['branch_id'], question__questionnaire=questionnaire)
-            branch.delete()
+        if action == 'wire_node':
+            node = get_object_or_404(
+                QuestionnaireNode,
+                id=data['node_id'],
+                questionnaire=questionnaire,
+            )
+            if node.parent_id is not None:
+                return JsonResponse(
+                    {'ok': False, 'error': 'Node is already wired to a parent'},
+                    status=400,
+                )
+            if node.children.exists():
+                return JsonResponse(
+                    {'ok': False, 'error': 'Node has its own children — clone instead'},
+                    status=400,
+                )
+            parent = get_object_or_404(
+                QuestionnaireNode,
+                id=data['parent_id'],
+                questionnaire=questionnaire,
+            )
+            if parent.id == node.id:
+                return JsonResponse({'ok': False, 'error': 'Self-parent'}, status=400)
+            node.parent = parent
+            node.save(update_fields=['parent'])
+            required_option_ids = data.get('required_option_ids', [])
+            if required_option_ids is not None:
+                node.required_options.set(required_option_ids)
+            return JsonResponse(
+                {
+                    'ok': True,
+                    'node': {
+                        'id': node.id,
+                        'question_id': node.question_id,
+                        'parent_id': node.parent_id,
+                        'required_option_ids': list(node.required_options.values_list('id', flat=True)),
+                        'priority': node.priority,
+                    },
+                }
+            )
+
+        if action == 'delete_node':
+            node = get_object_or_404(
+                QuestionnaireNode,
+                id=data['node_id'],
+                questionnaire=questionnaire,
+            )
+            node.delete()
             return JsonResponse({'ok': True})
 
-        if action == 'update_branch_priority':
-            branch = get_object_or_404(QuestionBranch, id=data['branch_id'], question__questionnaire=questionnaire)
-            branch.priority = int(data.get('priority', 0) or 0)
-            branch.save(update_fields=['priority'])
-            return JsonResponse({'ok': True, 'priority': branch.priority})
+        if action == 'update_node_priority':
+            node = get_object_or_404(
+                QuestionnaireNode,
+                id=data['node_id'],
+                questionnaire=questionnaire,
+            )
+            node.priority = int(data.get('priority', 0) or 0)
+            node.save(update_fields=['priority'])
+            return JsonResponse({'ok': True, 'priority': node.priority})
+
+        if action == 'change_node_question':
+            node = get_object_or_404(
+                QuestionnaireNode,
+                id=data['node_id'],
+                questionnaire=questionnaire,
+            )
+            new_question = get_object_or_404(
+                Question,
+                id=data['question_id'],
+                questionnaire=questionnaire,
+            )
+            node.question = new_question
+            node.save(update_fields=['question'])
+            return JsonResponse(
+                {
+                    'ok': True,
+                    'node': {
+                        'id': node.id,
+                        'question_id': node.question_id,
+                        'parent_id': node.parent_id,
+                        'required_option_ids': list(node.required_options.values_list('id', flat=True)),
+                        'priority': node.priority,
+                    },
+                }
+            )
 
         return JsonResponse({'ok': False, 'error': 'Unknown action'}, status=400)
