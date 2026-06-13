@@ -513,6 +513,16 @@ function renderTreePanel() {
         curX += subtreeWidth(top.id) + H_GAP * 2;
     });
 
+    // Children get centered under their parent, which can place a wide subtree at
+    // negative x (unreachable, since the canvas only scrolls rightward).
+    // Shift the whole tree so the leftmost node sits at PAD.
+    let minX = Infinity;
+    NODES.forEach(n => { if (n._x !== undefined && n._x < minX) minX = n._x; });
+    if (minX !== Infinity && minX < PAD) {
+        const dx = PAD - minX;
+        NODES.forEach(n => { if (n._x !== undefined) n._x += dx; });
+    }
+
     // Apply saved positions (override auto-layout)
     const saved = loadUserPositions();
     NODES.forEach(n => {

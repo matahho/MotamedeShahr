@@ -33,7 +33,6 @@ class TestProductDetailView:
             title='Unavailable Laptop',
             category=category,
             price=500,
-            attributes={'producer': 'Dell'},
             is_available=False,
         )
         response = api_client_without_auth_header.get(self._url(unavailable))

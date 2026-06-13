@@ -72,18 +72,6 @@
             <div class="detail-description-box">
                 <h3 class="detail-section-label">Description</h3>
                 <p class="detail-description">{{ product.description }}</p>
-
-                {% if product.attributes %}
-                <h3 class="detail-section-label" style="margin-top:20px">Specifications</h3>
-                <ul class="detail-specs">
-                    {% for key, val in product.attributes.items %}
-                    <li class="detail-spec-row">
-                        <span class="spec-key">{{ key }}</span>
-                        <span class="spec-val">{{ val }}</span>
-                    </li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
             </div>
 
             <!-- CTA buttons -->

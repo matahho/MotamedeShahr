@@ -1,8 +1,25 @@
+import uuid
+
 import pytest
 from django.urls import reverse
 
-from products.models import Product
+from products.models import LeafProductMatch, Product
 from questionnaires.models import Answer, QuestionOption
+
+
+def _leaf_node(question):
+    return question.questionnaire.nodes.get(question=question)
+
+
+def _complete_at_leaf(session, question, selected_option):
+    """Mark `session` as completed at `question`'s leaf node with `selected_option`
+    picked. Returns the leaf node, the answer, and the option."""
+    leaf_node = _leaf_node(question)
+    session.current_node = leaf_node
+    session.save()
+    answer = Answer.objects.create(session=session, question=question)
+    answer.selected_options.set([selected_option])
+    return leaf_node, answer
 
 
 class TestSessionResultsView:
@@ -15,8 +32,6 @@ class TestSessionResultsView:
     def test_sessionWithGivenUuidDoesNotExistInDatabase_userTriesToAccessSessionResultsPage_404StatusCodeIsReturned(
         self, api_client_without_auth_header
     ):
-        import uuid
-
         response = api_client_without_auth_header.get(
             reverse(self.url_name, kwargs={'questionnaire_session_uuid': str(uuid.uuid4())})
         )
@@ -30,111 +45,99 @@ class TestSessionResultsView:
         assert response.status_code == 404
 
     @pytest.mark.django_db()
-    def test_sessionIsCompletedButNoProductsExist_userAccessesSessionResultsPage_emptyProductListIsReturned(
+    def test_sessionIsCompletedButNoMatchesExist_userAccessesSessionResultsPage_emptyProductListIsReturned(
         self, completed_questionnaire_session, api_client_without_auth_header
     ):
         response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
         assert response.status_code == 200
         assert list(response.context['products']) == []
         assert response.context['total_count'] == 0
+        assert response.context['has_filters'] is False
 
     @pytest.mark.django_db()
-    def test_sessionIsCompletedAndAvailableProductExistsInCategory_userAccessesSessionResultPage_productAppearInResult(
-        self, product, completed_questionnaire_session, api_client_without_auth_header
+    def test_leafOptionIsMatchedToProduct_userAccessesSessionResultsPage_productAppearsInResults(
+        self, question, product, completed_questionnaire_session, api_client_without_auth_header
     ):
+        selected = question.options.first()
+        leaf_node, _ = _complete_at_leaf(completed_questionnaire_session, question, selected)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=product)
+
         response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
         assert response.status_code == 200
         assert product in list(response.context['products'])
+        assert response.context['has_filters'] is True
 
     @pytest.mark.django_db()
-    def test_sessionIsCompletedAndProductIsMarkedAsUnavailable_userAccessesSessionResult_unavailableProductIsExcluded(
-        self, category, completed_questionnaire_session, api_client_without_auth_header
+    def test_leafOptionIsMatchedButProductIsUnavailable_userAccessesSessionResult_unavailableProductIsExcluded(
+        self, question, category, completed_questionnaire_session, api_client_without_auth_header
     ):
         unavailable = Product.objects.create(
             title='Unavailable Laptop',
             category=category,
             price=500,
-            attributes={'producer': 'Dell'},
             is_available=False,
         )
+        selected = question.options.first()
+        leaf_node, _ = _complete_at_leaf(completed_questionnaire_session, question, selected)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=unavailable)
+
         response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
         assert response.status_code == 200
         assert unavailable not in list(response.context['products'])
 
     @pytest.mark.django_db()
-    def test_sessionAnsHasProductFilterMatchesProductAttributes_userAccessesSessionResultsPage_ProductAppearsInResult(
+    def test_otherOptionIsMatched_userPicksDifferentOption_matchedProductIsExcluded(
         self, question, product, completed_questionnaire_session, api_client_without_auth_header
     ):
-        matching_option = QuestionOption.objects.create(
-            question=question,
-            text='Apple',
-            product_filter={'producer': 'Apple'},
-        )
-        answer = Answer.objects.create(session=completed_questionnaire_session, question=question)
-        answer.selected_options.set([matching_option])
-
-        response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
-        assert response.status_code == 200
-        assert product in list(response.context['products'])
-        assert response.context['has_filters'] is True
-
-    @pytest.mark.django_db()
-    def test_sessionAnsHasProductFilterDoesNotMatchProductAttribute_userTrySessionResult_nonMatchingProductExcluded(
-        self, question, product, completed_questionnaire_session, api_client_without_auth_header
-    ):
-        non_matching_option = QuestionOption.objects.create(
-            question=question,
-            text='Samsung',
-            product_filter={'producer': 'Samsung'},
-        )
-        answer = Answer.objects.create(session=completed_questionnaire_session, question=question)
-        answer.selected_options.set([non_matching_option])
+        picked = question.options.first()
+        other = QuestionOption.objects.create(question=question, text='Other')
+        leaf_node, _ = _complete_at_leaf(completed_questionnaire_session, question, picked)
+        LeafProductMatch.objects.create(node=leaf_node, option=other, product=product)
 
         response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
         assert response.status_code == 200
         assert product not in list(response.context['products'])
-        assert response.context['has_filters'] is True
-
-    @pytest.mark.django_db()
-    def test_sessionAnswerHasOptionWithNoProductFilter_userAccessesSessionResult_hasFIltersIsFalseAndAllProductsShown(
-        self, question, product, completed_questionnaire_session, api_client_without_auth_header
-    ):
-        option_with_no_filter = question.options.first()
-        answer = Answer.objects.create(session=completed_questionnaire_session, question=question)
-        answer.selected_options.set([option_with_no_filter])
-
-        response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
-        assert response.status_code == 200
-        assert product in list(response.context['products'])
         assert response.context['has_filters'] is False
 
     @pytest.mark.django_db()
-    def test_multipleProductsExistInCategory_userSearchesByExactProductTitle_onlyProductWithMatchingTitleIsReturned(
-        self, category, product, completed_questionnaire_session, api_client_without_auth_header
+    def test_higherPriorityMatchExists_userAccessesResults_productsAreOrderedByPriority(
+        self, question, category, completed_questionnaire_session, api_client_without_auth_header
     ):
-        other = Product.objects.create(
-            title='Dell XPS 15',
-            category=category,
-            price=800,
-            attributes={'producer': 'Dell'},
-            is_available=True,
-        )
+        low = Product.objects.create(title='Low priority', category=category, price=100, is_available=True)
+        high = Product.objects.create(title='High priority', category=category, price=200, is_available=True)
+        selected = question.options.first()
+        leaf_node, _ = _complete_at_leaf(completed_questionnaire_session, question, selected)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=low, priority=1)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=high, priority=10)
+
+        response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
+        products = list(response.context['products'])
+        assert products.index(high) < products.index(low)
+
+    @pytest.mark.django_db()
+    def test_multipleMatchedProductsExist_userSearchesByExactTitle_onlyProductWithMatchingTitleIsReturned(
+        self, question, product, category, completed_questionnaire_session, api_client_without_auth_header
+    ):
+        other = Product.objects.create(title='Dell XPS 15', category=category, price=800, is_available=True)
+        selected = question.options.first()
+        leaf_node, _ = _complete_at_leaf(completed_questionnaire_session, question, selected)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=product)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=other)
+
         url = self._url(completed_questionnaire_session) + '?q=Macbook'
         response = api_client_without_auth_header.get(url)
-        assert response.status_code == 200
         results = list(response.context['products'])
         assert product in results
         assert other not in results
 
     @pytest.mark.django_db()
-    def test_multipleProductsExist_userSearchesByWordInProductDescription_onlyProductWithMatchingDescriptionIsReturned(
-        self, category, completed_questionnaire_session, api_client_without_auth_header
+    def test_multipleMatchedProductsExist_userSearchesByWordInDescription_onlyDescriptionMatchIsReturned(
+        self, question, category, completed_questionnaire_session, api_client_without_auth_header
     ):
         matching = Product.objects.create(
             title='Laptop A',
             category=category,
             price=700,
-            attributes={'producer': 'Apple'},
             description='Great for professional video editing workflows',
             is_available=True,
         )
@@ -142,10 +145,14 @@ class TestSessionResultsView:
             title='Laptop B',
             category=category,
             price=600,
-            attributes={'producer': 'Dell'},
             description='Entry level office laptop',
             is_available=True,
         )
+        selected = question.options.first()
+        leaf_node, _ = _complete_at_leaf(completed_questionnaire_session, question, selected)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=matching)
+        LeafProductMatch.objects.create(node=leaf_node, option=selected, product=non_matching)
+
         url = self._url(completed_questionnaire_session) + '?q=video+editing'
         response = api_client_without_auth_header.get(url)
         results = list(response.context['products'])
@@ -154,7 +161,7 @@ class TestSessionResultsView:
 
     @pytest.mark.django_db()
     def test_sessionIsCompleted_userAccessesSessionResultsPage_contextContainsAllRequiredKeys(
-        self, product, completed_questionnaire_session, api_client_without_auth_header
+        self, completed_questionnaire_session, api_client_without_auth_header
     ):
         response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
         assert response.status_code == 200
