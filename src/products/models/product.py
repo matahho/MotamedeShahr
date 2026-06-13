@@ -1,4 +1,3 @@
-from django.core.exceptions import ValidationError
 from django.db import models
 import uuid
 
@@ -41,13 +40,6 @@ class Product(TimeStampedModel):
         null=True,
         help_text='Display tags shown on product cards, e.g. ["Wireless", "Premium"]',
     )
-
-    attributes = models.JSONField(
-        default=dict,
-        blank=True,
-        null=True,
-        help_text='Filterable technical attributes, e.g. {"connectivity": "wireless"}',
-    )
     is_available = models.BooleanField(default=True)
     recommendation_tag = models.CharField(
         max_length=20,
@@ -55,11 +47,6 @@ class Product(TimeStampedModel):
         null=True,
         blank=True,
     )
-
-    def clean(self):
-        for attr in self.category.required_attributes:
-            if attr not in self.attributes:
-                raise ValidationError(f"'{attr}' is required for {self.category.name}")
 
     @property
     def primary_image(self):

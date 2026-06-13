@@ -9,7 +9,6 @@ def category() -> Category:
         uuid='145d82eb-d412-47c9-bd48-246ac20e3d0f',
         name='laptops',
         slug='laptop',
-        required_attributes={'producer': 'Who is the manufacturer'},
     )
 
 
@@ -21,6 +20,5 @@ def product(category) -> Product:
         category=category,
         price=1000,
         tags=['M4Pro', 'MacOS'],
-        attributes={'producer': 'Apple'},
         is_available=True,
     )

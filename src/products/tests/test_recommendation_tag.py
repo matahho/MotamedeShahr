@@ -1,7 +1,20 @@
 import pytest
 from django.urls import reverse
 
-from products.models import RecommendationTag
+from products.models import LeafProductMatch, RecommendationTag
+from questionnaires.models import Answer
+
+
+def _attach(question, session, product):
+    """Wire `product` into `session`'s leaf-option recommendation list so it surfaces
+    on the results page."""
+    leaf = question.questionnaire.nodes.get(question=question)
+    option = question.options.first()
+    session.current_node = leaf
+    session.save()
+    answer = Answer.objects.create(session=session, question=question)
+    answer.selected_options.set([option])
+    LeafProductMatch.objects.create(node=leaf, option=option, product=product)
 
 
 class TestRecommendationTagOnProductDetailPage:
@@ -38,10 +51,11 @@ class TestRecommendationTagOnSessionResultsPage:
 
     @pytest.mark.django_db()
     def test_givenProductWithRecommendationTagInSessionCategory_showResultsPage_thenProductAppearsWithItsTagInContext(
-        self, product, completed_questionnaire_session, api_client_without_auth_header
+        self, question, product, completed_questionnaire_session, api_client_without_auth_header
     ):
         product.recommendation_tag = RecommendationTag.CHEAPEST_PRICE
         product.save()
+        _attach(question, completed_questionnaire_session, product)
 
         response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
 
@@ -52,8 +66,10 @@ class TestRecommendationTagOnSessionResultsPage:
 
     @pytest.mark.django_db()
     def test_givenProductWithNoRecommendationTag_whenVisitorLoadsResultsPage_thenProductTagFieldIsNoneInContext(
-        self, product, completed_questionnaire_session, api_client_without_auth_header
+        self, question, product, completed_questionnaire_session, api_client_without_auth_header
     ):
+        _attach(question, completed_questionnaire_session, product)
+
         response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
 
         assert response.status_code == 200

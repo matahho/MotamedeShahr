@@ -1,0 +1,62 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Product Matcher — {{ questionnaire.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:questionnaires_questionnaire_changelist' %}">Questionnaires</a>
+    &rsaquo; <a href="{% url 'admin:questionnaires_questionnaire_change' questionnaire.pk %}">{{ questionnaire.name }}</a>
+    &rsaquo; Product Matcher
+</div>
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/admin/leaf_product_canvas.css' %}">
+
+<div class="pm-page-header">
+    <h1 class="pm-page-title">
+        🛒 Product Matcher
+        <span class="pm-page-subtitle">{{ questionnaire.name }} · {{ category.name }}</span>
+    </h1>
+    <a href="{% url 'admin:questionnaires_questionnaire_change' questionnaire.pk %}"
+       class="pm-back-link">← Back to questionnaire</a>
+</div>
+
+<div id="leafProductApp" class="pm-app">
+
+    <!-- ── Left Panel: Products library ── -->
+    <div class="pm-panel pm-panel--left">
+        <div class="pm-panel__header">
+            <span class="pm-panel__title">Products in “{{ category.name }}”</span>
+            <span class="pm-hint">Drag a product onto a leaf-option below →</span>
+            <input id="pmSearch" class="pm-search" type="search" placeholder="Search products…">
+        </div>
+        <div class="pm-product-list" id="leftPanel"></div>
+    </div>
+
+    <!-- ── Right Panel: Read-only tree ── -->
+    <div class="pm-panel pm-panel--right">
+        <div class="pm-panel__header" style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+                <span class="pm-panel__title">Questionnaire Tree</span>
+                <span class="pm-hint">leaves are highlighted &nbsp;•&nbsp; drag node headers to rearrange</span>
+            </div>
+            <button class="pm-btn pm-btn--ghost" id="btnResetLayout" style="font-size:11px;padding:4px 10px">Reset layout</button>
+        </div>
+        <div id="rightPanel"></div>
+    </div>
+
+</div>
+
+<script>
+    const QUESTIONNAIRE_ID = {{ questionnaire_id }};
+    const CATEGORY_ID = {{ category_id }};
+    let PRODUCTS = {{ products_json|safe }};
+    let QUESTIONS = {{ questions_json|safe }};
+    let NODES = {{ nodes_json|safe }};
+    let MATCHES = {{ matches_json|safe }};
+</script>
+<script src="{% static 'js/admin/leaf_product_canvas.js' %}"></script>
+{% endblock %}

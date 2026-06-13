@@ -29,12 +29,6 @@ class Question(TimeStampedModel):
 class QuestionOption(models.Model):
     question = models.ForeignKey('questionnaires.Question', on_delete=models.CASCADE, related_name='options')
     text = models.CharField(max_length=100)
-    product_filter = models.JSONField(
-        default=dict,
-        blank=True,
-        help_text='Product attribute key-value pairs to filter by when this option is selected.'
-        ' E.g. {"connectivity": "wireless"}',
-    )
     link = models.URLField(null=True, blank=True, help_text='Option link URL')
     description = models.TextField(null=True, blank=True, help_text='Option description')
     image = models.ImageField(null=True, blank=True, upload_to='questions/options/images/')
