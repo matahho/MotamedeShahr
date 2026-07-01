@@ -1,0 +1,41 @@
+{% comment %}
+Editable single-question block for the results sidebar.
+Context: `block` = {node, question, options, selected_ids, active}, optional `number`.
+{% endcomment %}
+<div class="sidebar-answer sidebar-answer--editable{% if block.active %} sidebar-answer--active{% endif %}"
+     data-node-id="{{ block.node.id }}"
+     data-question-id="{{ block.question.id }}"
+     data-question-type="{{ block.question.question_type }}">
+
+    <div class="sidebar-q-row">
+        <span class="sidebar-q-num">{{ number|default:'' }}</span>
+        <span class="sidebar-q-text">{{ block.question.text }}</span>
+    </div>
+
+    <div class="sidebar-options-edit">
+        {% for option in block.options %}
+        <label class="option-card option-card--compact{% if option.id in block.selected_ids %} option-card--selected{% endif %}"
+               data-option-id="{{ option.id }}">
+            {% if block.question.question_type == 'single_choice' %}
+            <input type="radio"
+                   name="edit_q_{{ block.node.id }}"
+                   value="{{ option.id }}"
+                   class="option-input"
+                   {% if option.id in block.selected_ids %}checked{% endif %}>
+            {% else %}
+            <input type="checkbox"
+                   name="edit_q_{{ block.node.id }}"
+                   value="{{ option.id }}"
+                   class="option-input"
+                   {% if option.id in block.selected_ids %}checked{% endif %}>
+            {% endif %}
+            <span class="option-radio-dot"></span>
+            <span class="option-value">{{ option.text }}</span>
+        </label>
+        {% endfor %}
+    </div>
+
+    {% if block.question.question_type != 'single_choice' %}
+    <button type="button" class="btn-edit-submit">Update</button>
+    {% endif %}
+</div>

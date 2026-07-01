@@ -1,0 +1,85 @@
+{% load static %}
+{% if products %}
+<div class="results-grid">
+    {% for product in products %}
+    <a class="product-card"
+       href="{% url 'products:product-detail' product_uuid=product.uuid %}?session={{ session.uuid }}">
+
+        <div class="product-card__image-wrap">
+            {% with product.primary_image as img %}
+            {% if img %}
+            <img src="{{ img.image.url }}"
+                 alt="{{ img.alt_text|default:product.title }}"
+                 class="product-card__image"
+                 loading="lazy">
+            {% else %}
+            <div class="product-card__image-placeholder">
+                {% if category.icon %}
+                <img src="{{ category.icon.url }}" alt="{{ category.name }}"
+                     style="opacity:.3;width:55%;height:55%;object-fit:contain;">
+                {% else %}
+                <span>📦</span>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="product-card__body">
+            {% if product.recommendation_tag %}
+            <div class="product-card__recommendation recommendation--{{ product.recommendation_tag }}">
+                {% if product.recommendation_tag == 'our_choice' %}
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+                {% elif product.recommendation_tag == 'reviews_are_ok' %}
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                {% elif product.recommendation_tag == 'cheapest_price' %}
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                {% endif %}
+                {{ product.get_recommendation_tag_display }}
+            </div>
+            {% endif %}
+            {% if product.tags %}
+            <div class="product-card__tags">
+                {% for tag in product.tags %}
+                <span class="product-tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <h3 class="product-card__title">{{ product.title }}</h3>
+            <p class="product-card__desc">{{ product.description|truncatewords:14 }}</p>
+
+            <div class="product-card__footer">
+                <span class="product-card__price">${{ product.price }}</span>
+                <div class="product-card__actions" onclick="event.preventDefault()">
+                    <button class="btn-add-cart" data-uuid="{{ product.uuid }}">
+                        Add to cart
+                    </button>
+                    <button class="btn-buy-now"
+                            data-uuid="{{ product.uuid }}"
+                            data-url="{% url 'products:product-detail' product_uuid=product.uuid %}?session={{ session.uuid }}">
+                        Buy now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="no-results">
+    {% if search_query %}
+    <div class="no-results__icon">🔍</div>
+    <h2>No results for "{{ search_query }}"</h2>
+    <p>Try a different term or
+       <a href="{{ request.path }}">clear the search</a>
+       to see all matched products.</p>
+    {% else %}
+    <div class="no-results__icon">📦</div>
+    <h2>No products matched your preferences</h2>
+    <p>Try starting over with different answers.</p>
+    <a href="/" class="btn-primary no-results__cta">↩ Try another category</a>
+    {% endif %}
+</div>
+{% endif %}

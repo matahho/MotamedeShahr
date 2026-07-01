@@ -1,6 +1,7 @@
 from .views import CategorySelectionView
 from django.urls import path
 
+from .views.edit_answer import EditAnswerView
 from .views.product_detail import ProductDetailView
 from .views.product_review import ProductReviewView
 from .views.review_reaction import ReviewReactionView
@@ -14,6 +15,11 @@ urlpatterns = [
         'results/<uuid:questionnaire_session_uuid>/',
         SessionResultsView.as_view(),
         name='session-results',
+    ),
+    path(
+        'results/<uuid:questionnaire_session_uuid>/edit-answer/',
+        EditAnswerView.as_view(),
+        name='edit-answer',
     ),
     path(
         'product/<uuid:product_uuid>/',

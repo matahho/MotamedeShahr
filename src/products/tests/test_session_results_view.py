@@ -171,3 +171,47 @@ class TestSessionResultsView:
         assert response.context['has_filters'] is False
         assert 'products' in response.context
         assert 'total_count' in response.context
+
+    @pytest.mark.django_db()
+    def test_sessionCompletedWithAnswers_userAccessesResults_qaBlocksBuiltAndComplete(
+        self, question, completed_questionnaire_session, api_client_without_auth_header
+    ):
+        selected = question.options.first()
+        _complete_at_leaf(completed_questionnaire_session, question, selected)
+
+        response = api_client_without_auth_header.get(self._url(completed_questionnaire_session))
+        assert response.status_code == 200
+        assert response.context['is_complete'] is True
+        assert response.context['pending_node'] is None
+        blocks = response.context['qa_blocks']
+        assert len(blocks) == 1
+        assert blocks[0]['question'] == question
+        # All options are exposed for editing, not just the selected one.
+        assert len(blocks[0]['options']) == question.options.count()
+        assert selected.id in blocks[0]['selected_ids']
+
+    @pytest.mark.django_db()
+    def test_sessionMidEditWithUnansweredCurrentNode_userAccessesResults_pendingStateShown(
+        self, branching_tree, api_client_without_auth_header
+    ):
+        from questionnaires.models import Answer, QuestionnaireSession, QuestionnaireSessionStatus
+
+        session = QuestionnaireSession.objects.create(
+            questionnaire=branching_tree.questionnaire,
+            status=QuestionnaireSessionStatus.COMPLETED,
+        )
+        session.current_node = branching_tree.n2  # unanswered pending node
+        session.node_history = [branching_tree.n1.id]
+        session.save()
+        answer = Answer.objects.create(session=session, question=branching_tree.Q1)
+        answer.selected_options.set([branching_tree.a1])
+
+        response = api_client_without_auth_header.get(self._url(session))
+        assert response.status_code == 200
+        assert response.context['is_complete'] is False
+        assert response.context['pending_node'] == branching_tree.n2
+        assert list(response.context['products']) == []
+        # One answered block + the active pending block.
+        blocks = response.context['qa_blocks']
+        assert blocks[-1]['active'] is True
+        assert blocks[-1]['node'] == branching_tree.n2

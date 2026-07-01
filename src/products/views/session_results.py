@@ -1,76 +1,62 @@
-from django.db.models import Max, Q
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.csrf import ensure_csrf_cookie
 
-from products.models import LeafProductMatch, Product, ProductImage
+from products.utils import get_session_products, build_qa_blocks, answered_node_ids
 from questionnaires.models import QuestionnaireSession, QuestionnaireSessionStatus
 
-NUMBER_OF_RESULTS = 3
 
-
+@method_decorator(ensure_csrf_cookie, name='dispatch')
 class SessionResultsView(View):
 
     def get(self, request, questionnaire_session_uuid):
         session = get_object_or_404(
-            QuestionnaireSession,
+            QuestionnaireSession.objects.select_related('questionnaire__category', 'current_node__question'),
             uuid=questionnaire_session_uuid,
             status=QuestionnaireSessionStatus.COMPLETED,
         )
         category = session.questionnaire.category
 
-        answers = list(
-            session.answers.select_related('question').prefetch_related('selected_options').order_by('question_id')
+        answered = answered_node_ids(session)
+        pending_node = (
+            session.current_node if (session.current_node_id and session.current_node_id not in answered) else None
         )
+        is_complete = pending_node is None
 
-        leaf_node = session.current_node
-        ranked_ids = []
-        if leaf_node is not None:
-            leaf_answer = next((a for a in answers if a.question_id == leaf_node.question_id), None)
-            if leaf_answer is not None:
-                selected_option_ids = list(leaf_answer.selected_options.values_list('id', flat=True))
-                if selected_option_ids:
-                    ranked_ids = list(
-                        LeafProductMatch.objects.filter(
-                            node=leaf_node,
-                            option_id__in=selected_option_ids,
-                        )
-                        .values('product_id')
-                        .annotate(best=Max('priority'))
-                        .order_by('-best', 'product_id')
-                        .values_list('product_id', flat=True)
-                    )
-
-        has_filters = bool(ranked_ids)
         search_query = request.GET.get('q', '').strip()
 
-        if ranked_ids:
-            products_qs = Product.objects.filter(id__in=ranked_ids, is_available=True)
-            order_index = {pid: idx for idx, pid in enumerate(ranked_ids)}
+        if is_complete:
+            products, has_filters, _ = get_session_products(session, search_query)
         else:
-            products_qs = Product.objects.none()
-            order_index = {}
+            products, has_filters = [], False
 
-        if search_query:
-            products_qs = products_qs.filter(Q(title__icontains=search_query) | Q(description__icontains=search_query))
-
-        products = list(products_qs)
-        products.sort(key=lambda p: order_index.get(p.id, 0))
-        products = products[:NUMBER_OF_RESULTS]
-
-        product_ids = [p.pk for p in products]
-        images_map: dict[int, list] = {}
-        for img in ProductImage.objects.filter(product_id__in=product_ids).order_by('order'):
-            images_map.setdefault(img.product_id, []).append(img)
-        for product in products:
-            product._prefetched_images = images_map.get(product.pk, [])
+        qa_blocks = build_qa_blocks(session, answered)
+        if pending_node is not None:
+            qa_blocks.append(
+                {
+                    'node': pending_node,
+                    'question': pending_node.question,
+                    'options': list(pending_node.question.options.order_by('id')),
+                    'selected_ids': set(),
+                    'active': True,
+                }
+            )
 
         context = {
             'session': session,
             'category': category,
             'products': products,
             'total_count': len(products),
-            'answers': answers,
+            'qa_blocks': qa_blocks,
+            'is_complete': is_complete,
+            'pending_node': pending_node,
             'has_filters': has_filters,
             'search_query': search_query,
+            'edit_url': reverse(
+                'products:edit-answer',
+                kwargs={'questionnaire_session_uuid': str(session.uuid)},
+            ),
         }
         return render(request, 'shop/product_results.html', context)

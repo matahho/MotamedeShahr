@@ -1,26 +1,14 @@
 <aside class="results-sidebar">
     <h3 class="sidebar-title">Your answers</h3>
+    <p class="sidebar-subtitle">Change any answer to refine your results.</p>
 
-    <div class="sidebar-answers">
-        {% for answer in answers %}
-        <details class="sidebar-answer" open>
-            <summary class="sidebar-q-row">
-                <span class="sidebar-q-num">{{ forloop.counter }}</span>
-                <span class="sidebar-q-text">{{ answer.question.text }}</span>
-                <svg class="sidebar-q-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="6 9 12 15 18 9"/>
-                </svg>
-            </summary>
-            <div class="sidebar-options">
-                {% for option in answer.selected_options.all %}
-                <span class="sidebar-option-pill">{{ option.text }}</span>
-                {% endfor %}
-            </div>
-        </details>
+    <div class="sidebar-answers" id="sidebarAnswers">
+        {% for block in qa_blocks %}
+        {% include 'includes/editable_question_block.html' with block=block number=forloop.counter %}
         {% empty %}
         <p class="sidebar-empty">No answers recorded.</p>
         {% endfor %}
     </div>
 
-    <a href="{% url 'products:session-results' questionnaire_session_uuid=session.uuid %}" class="btn-start-over">↩ Back To Results</a>
+    <a href="{% url 'products:categories' %}" class="btn-start-over">↩ Try another category</a>
 </aside>
