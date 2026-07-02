@@ -1,0 +1,22 @@
+<aside class="results-sidebar">
+    <h3 class="sidebar-title">Your answers</h3>
+    <p class="sidebar-subtitle">The choices that led you to this product.</p>
+
+    <div class="sidebar-answers">
+        {% for answer in answers %}
+        <div class="sidebar-answer sidebar-answer--readonly">
+            <div class="sidebar-q-row">
+                <span class="sidebar-q-num">{{ forloop.counter }}</span>
+                <span class="sidebar-q-text">{{ answer.question.text }}</span>
+            </div>
+            <div class="sidebar-options">
+                {% for option in answer.selected_options.all %}
+                <span class="sidebar-option-pill">{{ option.text }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="sidebar-empty">No answers recorded.</p>
+        {% endfor %}
+    </div>
+</aside>

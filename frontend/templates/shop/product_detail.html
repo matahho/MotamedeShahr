@@ -6,7 +6,7 @@
 {% block header %}{% include 'includes/header_with_search.html' %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/pages/product_results.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/pages/product_results.css' %}?v=3">
 <link rel="stylesheet" href="{% static 'css/pages/product_detail.css' %}">
 {% endblock %}
 
@@ -16,7 +16,7 @@
     <div class="detail-with-sidebar">
 
     {% if answers %}
-    {% include 'includes/answers_sidebar.html' %}
+    {% include 'includes/answers_sidebar_readonly.html' %}
     {% endif %}
 
     <!-- ── Main product section ──────────────────────────── -->

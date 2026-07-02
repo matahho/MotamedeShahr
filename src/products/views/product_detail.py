@@ -7,6 +7,7 @@ from django.views import View
 from products.models import Product, ProductImage, Review
 from products.models.review import ReviewStatus
 from products.models.review_reaction import ReactionType
+from products.utils import ordered_answers
 from questionnaires.models import QuestionnaireSession
 
 NUMBER_OF_SIMILAR_PRODUCTS = 3
@@ -81,10 +82,7 @@ class ProductDetailView(View):
         session = QuestionnaireSession.objects.filter(uuid=session_uuid).first()
         if not session:
             return None, []
-        answers = list(
-            session.answers.select_related('question').prefetch_related('selected_options').order_by('question_id')
-        )
-        return session, answers
+        return session, ordered_answers(session)
 
     def get(self, request, product_uuid):
         from django.core.exceptions import ObjectDoesNotExist

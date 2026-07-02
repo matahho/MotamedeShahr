@@ -92,6 +92,38 @@ class TestProductDetailView:
         assert list(response.context['answers']) == [answer]
 
     @pytest.mark.django_db()
+    def test_sessionHasBranchingPath_userAccessesProductDetailPage_answersOrderedByFlowNotQuestionId(
+        self, product, branching_tree, api_client_without_auth_header
+    ):
+        # Flow A visits Q1 → Q2 → Q3; node_history drives the display order.
+        session = QuestionnaireSession.objects.create(
+            questionnaire=branching_tree.questionnaire,
+            status=QuestionnaireSessionStatus.COMPLETED,
+        )
+        session.current_node = branching_tree.n3
+        session.node_history = [branching_tree.n1.id, branching_tree.n2.id, branching_tree.n3.id]
+        session.save()
+        for q, opt in [
+            (branching_tree.Q1, branching_tree.a1),
+            (branching_tree.Q2, branching_tree.b1),
+            (branching_tree.Q3, branching_tree.c1),
+        ]:
+            answer = Answer.objects.create(session=session, question=q)
+            answer.selected_options.add(opt)
+
+        response = api_client_without_auth_header.get(f'{self._url(product)}?session={session.uuid}')
+
+        assert response.status_code == 200
+        answers = response.context['answers']
+        assert [a.question_id for a in answers] == [
+            branching_tree.Q1.id,
+            branching_tree.Q2.id,
+            branching_tree.Q3.id,
+        ]
+        # Only the chosen option is exposed per answer.
+        assert list(answers[0].selected_options.all()) == [branching_tree.a1]
+
+    @pytest.mark.django_db()
     def test_noSessionQueryParam_userAccessesProductDetailPage_answersAreEmptyInContext(
         self, product, api_client_without_auth_header
     ):

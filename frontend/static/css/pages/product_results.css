@@ -589,6 +589,19 @@
 
 .sidebar-answer--editable .sidebar-q-row { cursor: default; }
 
+/* Read-only variant (product detail page): same card, chosen options only */
+.sidebar-answer--readonly {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px;
+    gap: 8px;
+}
+
+.sidebar-answer--readonly .sidebar-q-row { cursor: default; }
+
+.sidebar-answer--readonly .sidebar-options { padding-left: 30px; }
+
 .sidebar-answer--active {
     border-color: #1a3bc1;
     box-shadow: 0 0 0 3px rgba(26, 59, 193, .12);

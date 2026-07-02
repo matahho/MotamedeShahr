@@ -79,6 +79,35 @@ def answered_node_ids(session):
     return ids
 
 
+def ordered_answers(session):
+    """Return the session's answers in the order the questions were reached.
+
+    Used for read-only display (e.g. the product detail page). Falls back to
+    appending any answer not tied to a node in the recorded path.
+    """
+    node_ids = answered_node_ids(session)
+    node_map = {n.id: n for n in QuestionnaireNode.objects.filter(id__in=node_ids).only('id', 'question_id')}
+    answers = {
+        a.question_id: a for a in session.answers.select_related('question').prefetch_related('selected_options')
+    }
+
+    ordered = []
+    seen = set()
+    for node_id in node_ids:
+        node = node_map.get(node_id)
+        if node is None:
+            continue
+        answer = answers.get(node.question_id)
+        if answer is not None and answer.id not in seen:
+            ordered.append(answer)
+            seen.add(answer.id)
+    for answer in answers.values():
+        if answer.id not in seen:
+            ordered.append(answer)
+            seen.add(answer.id)
+    return ordered
+
+
 def build_qa_blocks(session, node_ids):
     """Build ordered editable-question blocks from a list of node ids.
 

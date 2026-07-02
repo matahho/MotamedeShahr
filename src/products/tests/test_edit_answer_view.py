@@ -229,19 +229,42 @@ class TestEditAnswerView:
         assert response.json()['status'] == 'ok'
 
 
-class TestEditablePartialsRendering:
-    """Snapshot the reusable partials so their markup stays stable."""
+class TestEditableQuestionBlockRendering:
+    """The editable block partial exposes every option with the chosen one checked."""
 
     @pytest.mark.django_db()
-    def test_editableQuestionBlock_rendered_matchesSnapshot(self, branching_tree, snapshot):
+    def test_singleChoiceBlock_rendered_hasRadiosWithSelectedChecked(self, branching_tree):
         from django.template.loader import render_to_string
 
         block = {
-            'node': branching_tree.n2,
-            'question': branching_tree.Q2,
-            'options': list(branching_tree.Q2.options.order_by('id')),
-            'selected_ids': {branching_tree.b1.id},
+            'node': branching_tree.n1,
+            'question': branching_tree.Q1,
+            'options': list(branching_tree.Q1.options.order_by('id')),
+            'selected_ids': {branching_tree.a1.id},
             'active': True,
         }
         html = render_to_string('includes/editable_question_block.html', {'block': block})
-        snapshot.assert_match(html)
+
+        assert f'data-node-id="{branching_tree.n1.id}"' in html
+        assert 'sidebar-answer--active' in html
+        assert branching_tree.Q1.text in html
+        assert html.count('type="radio"') == branching_tree.Q1.options.count()
+        # The chosen option is checked; single-choice has no Update button.
+        assert html.count('checked') == 1
+        assert 'btn-edit-submit' not in html
+
+    @pytest.mark.django_db()
+    def test_multiChoiceBlock_rendered_hasCheckboxesAndUpdateButton(self, branching_tree):
+        from django.template.loader import render_to_string
+
+        block = {
+            'node': branching_tree.n3,
+            'question': branching_tree.Q3,
+            'options': list(branching_tree.Q3.options.order_by('id')),
+            'selected_ids': {branching_tree.c1.id},
+            'active': False,
+        }
+        html = render_to_string('includes/editable_question_block.html', {'block': block})
+
+        assert html.count('type="checkbox"') == branching_tree.Q3.options.count()
+        assert 'btn-edit-submit' in html
